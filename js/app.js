@@ -96,25 +96,9 @@
     return {
       items,
       total: items.reduce((sum, item) => sum + (item.price ?? 0), 0),
-      hasOnRequest: items.some((item) => item.price === undefined || item.price === null),
+      hasOnRequest: items.some((item) => item.price === undefined),
       isSelected: (key) => state.selected.includes(key),
     };
-  }
-
-  function priceGroupLabel(group) {
-    const map = site.priceGroupLabels || {};
-    return map[group] || group;
-  }
-
-  function itemPriceLabel(item) {
-    if (item.price === undefined || item.price === null) return "по запросу";
-    return `от ${formatPrice(item.price)}`;
-  }
-
-  function totalNoteText() {
-    const note = site.sections.request.totalNote || "";
-    const extra = booking().hasOnRequest ? "; позиции «по запросу» мастер оценит на осмотре" : "";
-    return `* ${note}${extra}`;
   }
 
   function toggleItem(key) {
@@ -297,26 +281,6 @@
     </section>`;
   }
 
-  function renderHeaderContacts() {
-    const contacts = site.contacts || {};
-    const phone = contacts.phone || "";
-    const tel = phone.replace(/[^\d+]/g, "");
-    const schedule = `${contacts.schedule || ""}${contacts.scheduleNote || ""}`.trim();
-    const vk = site.social && site.social.vk;
-    const phoneLink = phone
-      ? `<a class="header-mobile-phone" href="tel:${esc(tel)}">${icon("phone", "size-4")}<span><span class="header-mobile-phone-label">Позвонить</span><span class="header-mobile-phone-num">${esc(phone)}</span></span></a>`
-      : "";
-    const hours = schedule
-      ? `<p class="header-mobile-hours">${icon("clock", "size-4")}<span>${esc(schedule)}</span></p>`
-      : "";
-    const vkLink =
-      vk && vk.url
-        ? `<a class="header-mobile-vk" href="${esc(vk.url)}" target="_blank" rel="noopener noreferrer">${esc(vk.title || "ВКонтакте")}</a>`
-        : "";
-    if (!phoneLink && !hours && !vkLink) return "";
-    return `<div class="header-mobile-contacts">${phoneLink}${hours}${vkLink}</div>`;
-  }
-
   function renderHeader() {
     const links = site.nav
       .map(
@@ -331,27 +295,24 @@
       )
       .join("");
     return `<header id="site-header">
-      <button type="button" class="header-menu-backdrop" tabindex="-1" aria-hidden="true"></button>
       <div class="container-x header-inner">
-        <div class="glass header-bar flex items-center justify-between gap-3 rounded-full py-2 pl-3 pr-2 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]">
-          <a href="#hero" class="brand-lockup brand-lockup--monogram" aria-label="${esc(site.brand.name)} Detailing — на главную">
+        <div class="glass header-bar flex items-center justify-between gap-4 rounded-full py-2 pl-3 pr-2 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]">
+          <a href="#hero" class="brand-lockup brand-lockup--monogram" aria-label="${esc(site.brand.name)} — на главную">
             ${brandMonogramLetters()}
-            <span class="header-brand-aside">Detailing</span>
           </a>
           <nav aria-label="Разделы" class="header-nav hidden lg:block">
             <ul class="m-0 flex list-none gap-1 p-0">${links}</ul>
           </nav>
           <div class="header-actions">
-            ${btn({ variant: "primary", href: "#request", className: "header-cta !min-h-11 !px-5 !text-[13px]", children: "Записаться" })}
+            ${btn({ variant: "primary", href: "#request", className: "!min-h-11 !px-5 !text-[13px]", children: "Записаться" })}
             <button type="button" class="header-menu-btn lg:hidden" id="header-menu-btn" aria-expanded="false" aria-controls="header-nav-mobile" aria-label="Открыть меню">
               ${icon("menu", "size-5 header-menu-icon")}
               ${icon("x", "size-5 header-menu-close")}
             </button>
           </div>
         </div>
-        <nav id="header-nav-mobile" class="header-mobile-nav lg:hidden" aria-label="Разделы" hidden>
+        <nav id="header-nav-mobile" class="header-mobile-nav lg:hidden" hidden>
           <ul class="m-0 list-none p-0">${mobileLinks}</ul>
-          ${renderHeaderContacts()}
         </nav>
       </div>
     </header>`;
@@ -361,86 +322,25 @@
     return value.toFixed(decimals);
   }
 
-  function aboutPlaceholder(value) {
-    return `<span class="about-placeholder">${esc(value)}</span>`;
-  }
-
-  function aboutMapLocked() {
-    const coarse = window.matchMedia("(pointer: coarse)").matches;
-    const noHover = window.matchMedia("(hover: none)").matches;
-    return coarse && noHover && !state.mapUnlocked;
-  }
-
   function renderAboutStatCards() {
     return site.stats
       .map((stat) => {
         const suffix = stat.suffix ?? "";
         const parts = suffix.split("★");
-        const star =
-          parts[1] !== undefined ? `<span class="about-stat-star" aria-hidden="true">★${esc(parts[1])}</span>` : "";
-        return `<li class="about-stat">
-          <p class="about-stat-value display">
-            <span class="sr-only">${formatStat(stat.value, stat.decimals ?? 0)}${suffix}</span>
-            <span aria-hidden="true"><span data-stat="${esc(stat.key)}" data-value="${stat.value}" data-decimals="${stat.decimals ?? 0}">${formatStat(0, stat.decimals ?? 0)}</span>${esc(parts[0])}${star}</span>
-          </p>
-          <p class="about-stat-label">${esc(stat.label)}</p>
+        return `<li class="about-stat about-stat--compact about-stat--bar glass rounded-full px-4 py-2.5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-amber/40 hover:shadow-[0_8px_28px_-12px_rgba(229,184,105,0.35)] sm:px-4 sm:py-3">
+          <div class="about-stat-bar flex w-full min-w-0 items-center justify-between gap-2">
+            <p class="display shrink-0 text-[clamp(17px,2vw,22px)] font-semibold leading-none text-ink">
+              <span class="sr-only">${formatStat(stat.value, stat.decimals ?? 0)}${suffix}</span>
+              <span aria-hidden="true"><span data-stat="${esc(stat.key)}" data-value="${stat.value}" data-decimals="${stat.decimals ?? 0}">${formatStat(0, stat.decimals ?? 0)}</span>${esc(parts[0])}${
+          parts[1] !== undefined ? `<span class="text-amber">★${esc(parts[1])}</span>` : ""
+        }</span>
+            </p>
+            <p class="min-w-0 text-right text-[10px] font-semibold leading-snug text-chrome sm:text-[11px]">${esc(stat.label)}</p>
+          </div>
           <p class="sr-only">${esc(stat.description)}</p>
         </li>`;
       })
       .join("");
-  }
-
-  function renderAboutIntro() {
-    const about = site.about || {};
-    const legalName = (site.legal && site.legal.legalName) || "";
-    const legalLine = legalName.trim()
-      ? `<p class="about-legal">${legalName.includes("[") ? aboutPlaceholder(legalName) : esc(legalName)}</p>`
-      : "";
-    return `<div class="about-intro-copy">
-      <p class="eyebrow mb-4">О нас</p>
-      <h2 id="about-title" class="display text-[clamp(24px,3.6vw,46px)] font-semibold text-ink">${esc(about.brandTitle)}</h2>
-      <h3 class="about-kicker">${esc(about.whoTitle || "Кто мы")}</h3>
-      <p class="about-lead">${esc(about.text)}</p>
-      ${legalLine}
-    </div>`;
-  }
-
-  function renderAboutApproach() {
-    const about = site.about || {};
-    const items = about.approach || [];
-    if (!items.length) return "";
-    const list = items
-      .map(
-        (item) => `<li class="about-approach-item">
-          <span class="about-approach-icon" aria-hidden="true">${icon(item.icon || "check", "size-4")}</span>
-          <span class="about-approach-copy">
-            <span class="about-approach-title">${esc(item.title)}</span>
-            <span class="about-approach-text">${esc(item.text)}</span>
-          </span>
-        </li>`
-      )
-      .join("");
-    return `<div class="about-block">
-      <h3 class="about-kicker">${esc(about.approachTitle || "Подход")}</h3>
-      <ul class="about-approach">${list}</ul>
-    </div>`;
-  }
-
-  function renderAboutGaps() {
-    const about = site.about || {};
-    const gaps = (about.gaps || []).filter((item) => item && String(item.value || "").includes("["));
-    if (!gaps.length) return "";
-    const list = gaps
-      .map(
-        (item) =>
-          `<li><span class="about-gap-label">${esc(item.label)}</span> ${aboutPlaceholder(item.value)}</li>`
-      )
-      .join("");
-    return `<div class="about-gaps">
-      <p class="about-gaps-title">${esc(about.gapsTitle || "Пока не заполнено")}</p>
-      ${about.gapsLead ? `<p class="about-gaps-lead">${esc(about.gapsLead)}</p>` : ""}
-      <ul>${list}</ul>
-    </div>`;
   }
 
   function renderAboutMapBlock() {
@@ -452,72 +352,69 @@
     const maximTel = maximPhone.replace(/[^\d+]/g, "");
     const maximName = (c.maximName || "Максим").trim() || "Максим";
     const maximRow = maximPhone
-      ? `<li class="about-contact about-contact--maxim">
-          ${icon("phone", "about-contact-icon")}
-          <span>${esc(maximName)}: <a href="tel:${esc(maximTel)}">${esc(maximPhone)}</a></span>
-        </li>`
+      ? `<p class="about-map-meta-line about-map-meta-maxim m-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span class="inline-flex items-center gap-2">
+            ${icon("phone", "size-5 shrink-0 text-amber")}
+            <span>${esc(maximName)}: <a href="tel:${esc(maximTel)}" class="underline-offset-4 hover:text-amber hover:underline">${esc(maximPhone)}</a></span>
+          </span>
+        </p>`
       : "";
-    const overlay = aboutMapLocked()
-      ? `<button type="button" data-unlock-map class="about-map-lock"><span class="glass rounded-full px-4 py-2 text-sm text-ink">Нажмите, чтобы двигать карту</span></button>`
+    const overlay = isTouch() && !state.mapUnlocked
+      ? `<button type="button" data-unlock-map class="absolute inset-0 z-[1] flex items-end justify-center bg-transparent pb-5"><span class="glass rounded-full px-4 py-2 text-sm text-ink">Нажмите, чтобы двигать карту</span></button>`
       : "";
-    const vkBtn =
-      vk && vk.url
-        ? btn({
-            variant: "glass",
-            href: vk.url,
-            className: "about-map-btn",
-            attrs: 'target="_blank" rel="noopener noreferrer me"',
-            children: "Открыть в ВКонтакте",
-          })
-        : "";
-    return `<div class="about-intro-aside">
-      <div class="map-frame about-map about-map--intro relative w-full min-w-0 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-graphite">
+    return `<div class="about-intro-aside flex min-w-0 flex-col gap-4 sm:gap-5">
+      <div class="map-frame about-map about-map--intro relative min-h-[240px] w-full min-w-0 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-graphite sm:min-h-[300px] lg:min-h-[320px]">
         <iframe src="${esc(c.yandexWidgetUrl)}" title="${esc(site.brand.name)} на картах" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen class="absolute inset-0 h-full w-full border-0"></iframe>
         ${overlay}
         <div class="glass pointer-events-none absolute left-4 top-4 z-[2] flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink">
           <span class="size-2 rounded-full bg-amber" aria-hidden="true"></span>${esc(c.studioName)}
         </div>
       </div>
-      <ul class="about-contacts" aria-label="${esc(site.sections.location.title)}">
-        <li class="about-contact">
-          ${icon("map-pin", "about-contact-icon")}
+      <div class="about-map-meta text-[14px] leading-relaxed text-ink sm:text-[15px]" aria-label="${esc(site.sections.location.title)}">
+        <p class="about-map-meta-addr m-0 flex items-start gap-3">
+          ${icon("map-pin", "mt-0.5 size-5 shrink-0 text-amber")}
           <span>${esc(c.address)}</span>
-        </li>
-        <li class="about-contact">
-          ${icon("clock", "about-contact-icon")}
-          <span>${esc(c.schedule)}${esc(c.scheduleNote)}</span>
-        </li>
-        <li class="about-contact">
-          ${icon("phone", "about-contact-icon")}
-          <a href="tel:${esc(tel)}">${esc(c.phone)}</a>
-        </li>
+        </p>
+        <p class="about-map-meta-line m-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span class="inline-flex items-center gap-2">
+            ${icon("clock", "size-5 shrink-0 text-amber")}
+            <span>${esc(c.schedule)}${esc(c.scheduleNote)}</span>
+          </span>
+          <span class="inline-flex items-center gap-2">
+            ${icon("phone", "size-5 shrink-0 text-amber")}
+            <a href="tel:${esc(tel)}" class="underline-offset-4 hover:text-amber hover:underline">${esc(c.phone)}</a>
+          </span>
+        </p>
         ${maximRow}
-      </ul>
-      <div class="about-map-actions">
-        ${btn({ arrow: true, href: "#request", className: "about-map-btn about-map-btn--book", children: "Записаться" })}
-        <div class="about-map-actions-secondary">
-          ${btn({ variant: "glass", href: c.yandexOrgUrl, className: "about-map-btn", attrs: 'target="_blank" rel="noopener noreferrer"', children: mapLabel })}
-          ${vkBtn}
-        </div>
+      </div>
+      <div class="about-map-actions flex flex-nowrap gap-2 sm:gap-2.5">
+        ${btn({ arrow: true, href: "#request", className: "about-map-btn", children: "Записаться" })}
+        ${btn({ variant: "glass", arrow: true, href: c.yandexOrgUrl, className: "about-map-btn", attrs: 'target="_blank" rel="noopener noreferrer"', children: mapLabel })}
+        ${
+          vk && vk.url
+            ? btn({
+                variant: "glass",
+                arrow: true,
+                href: vk.url,
+                className: "about-map-btn",
+                attrs: 'target="_blank" rel="noopener noreferrer me"',
+                children: "Открыть в ВКонтакте",
+              })
+            : ""
+        }
       </div>
     </div>`;
   }
 
   function renderAboutStudioAside() {
-    const about = site.about || {};
     return `<aside id="about" class="faq-studio-aside min-w-0" aria-labelledby="about-title">
-      ${renderAboutIntro()}
-      ${renderAboutApproach()}
-      <div class="about-block">
-        <h3 class="about-kicker">${esc(about.advantagesTitle || "Преимущества")}</h3>
-        <ul id="about-stats" class="about-stats-grid">${renderAboutStatCards()}</ul>
-        ${about.advantagesNote ? `<p class="about-note">${esc(about.advantagesNote)}</p>` : ""}
+      <div class="about-intro-copy min-w-0 max-w-xl lg:max-w-none">
+        <p class="eyebrow mb-4">О нас</p>
+        <h2 id="about-title" class="display text-[clamp(24px,3.6vw,46px)] font-semibold text-ink">${esc(site.about.brandTitle)}</h2>
+        <p class="mt-5 text-base leading-relaxed text-chrome md:mt-6 md:text-lg">${esc(site.about.text)}</p>
       </div>
-      <div class="about-block faq-studio-map-wrap">
-        <h3 class="about-kicker">${esc(about.contactsTitle || "Контакты")}</h3>
-        ${renderAboutMapBlock()}
-      </div>
-      ${renderAboutGaps()}
+      <ul id="about-stats" class="about-stats-grid m-0 grid w-full max-w-xl list-none grid-cols-2 gap-2.5 p-0 sm:gap-3 lg:max-w-none">${renderAboutStatCards()}</ul>
+      <div class="faq-studio-map-wrap min-w-0">${renderAboutMapBlock()}</div>
     </aside>`;
   }
 
@@ -722,13 +619,7 @@
   }
 
   function reviewQuote(review) {
-    let text = String(review.text || "")
-      .replace(/\s*\n+\s*/g, " ")
-      .replace(/[ \t]{2,}/g, " ")
-      .trim();
-    const wrapped = text.match(/^[«"“„]\s*([\s\S]*?)\s*[»"”]([.!?…]?)$/);
-    if (wrapped) text = `${wrapped[1].trim()}${wrapped[2] || ""}`;
-    return `«${text}»`;
+    return `«${review.text}»`;
   }
 
   function reviewServiceTheme(text) {
@@ -755,46 +646,42 @@
   function renderReviews() {
     if (!site.reviews.length) return "";
     const s = site.reviewSummary;
-    const yandexTarget = ' target="_blank" rel="noopener noreferrer"';
     const cards = site.reviews
       .map((r) => {
         const open = !!state.reviewOpen[r.key];
         const theme = r.serviceTheme || reviewServiceTheme(r.text);
         const yandexUrl = reviewYandexUrl(r);
-        return `<li class="review-card glass" data-review="${esc(r.key)}">
-          <div class="review-card-top">
-            <span aria-hidden="true" class="review-avatar display">${esc(r.initials)}</span>
-            <div class="review-card-id">
-              <p class="review-author">${esc(r.author)}</p>
-              <p class="review-meta">
-                <span class="review-theme">${esc(theme)}</span>
-                <a class="review-yandex-source" href="${esc(yandexUrl)}"${yandexTarget} aria-label="Открыть отзыв ${esc(r.author)} на Яндекс Картах">${icon("map-pin", "size-3.5")}<span>${esc(r.source)}</span></a>
-              </p>
+        const yandexTarget = ' target="_blank" rel="noopener noreferrer"';
+        return `<li class="review-card glass flex flex-col gap-3 rounded-2xl p-4 md:gap-4 md:p-6" data-review="${esc(r.key)}">
+          <div class="flex items-center gap-3">
+            <span aria-hidden="true" class="review-avatar display grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-ink md:size-12">${esc(r.initials)}</span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-ink md:text-base">${esc(r.author)}</p>
+              <p class="flex items-center gap-1.5 text-[13px] text-chrome">${icon("map-pin", "size-3.5")}<a class="review-yandex-source text-chrome underline-offset-2 transition-colors hover:text-amber hover:underline" href="${esc(yandexUrl)}"${yandexTarget} aria-label="Открыть отзыв ${esc(r.author)} на Яндекс Картах">${esc(r.source)}</a></p>
             </div>
-            <div class="review-stars">${stars(r.rating, `Оценка ${r.rating} из 5`, "size-3.5")}</div>
           </div>
-          <blockquote class="review-text${open ? "" : " review-text-clamp"}">${esc(reviewQuote(r))}</blockquote>
-          <button type="button" class="review-toggle" aria-expanded="${open}" data-toggle-review="${esc(r.key)}">${open ? "Свернуть" : "Читать полностью"}</button>
+          <p class="review-theme text-[11px] font-semibold uppercase tracking-wide text-amber md:text-xs">${esc(theme)}</p>
+          ${stars(r.rating, `Оценка ${r.rating} из 5`)}
+          <blockquote class="review-text text-sm leading-relaxed text-ink/90 md:text-[15px] ${open ? "" : "review-text-clamp"}">${esc(reviewQuote(r)).replace(/\n/g, "<br>")}</blockquote>
+          <button type="button" class="review-toggle mt-auto self-start text-[13px] font-medium text-amber md:hidden" aria-expanded="${open}" data-toggle-review="${esc(r.key)}">${open ? "Свернуть" : "Читать полностью"}</button>
         </li>`;
       })
       .join("");
-    const allReviewsUrl = yandexReviewsPageUrl();
     return `<section id="reviews" aria-labelledby="reviews-title" class="section isolate">
       ${backdrop("box-corridor", 0.7, "center 70%")}
       <div class="container-x">
-        <div class="review-head">
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           ${heading({ ...site.sections.reviews, id: "reviews-title" })}
-          <a class="review-summary glass" href="${esc(allReviewsUrl)}"${yandexTarget} aria-label="Оценка ${esc(s.rating)} из 5, ${esc(s.text)}. Открыть все отзывы на Яндекс Картах">
-            <span class="review-summary-score display">${esc(s.rating)}</span>
+          <div class="glass flex flex-wrap items-center gap-x-4 gap-y-2 self-start rounded-3xl px-5 py-4 lg:max-w-md">
+            <span class="display text-4xl font-semibold text-amber">${esc(s.rating)}</span>
             ${stars(Math.round(Number(s.rating)), `Оценка ${s.rating} из 5`, "size-5")}
-            <span class="review-summary-note">${esc(s.text)}</span>
-          </a>
+            <span class="basis-full text-sm leading-snug text-chrome">${esc(s.text)}</span>
+          </div>
         </div>
-        <ul id="review-track" class="review-track md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3" aria-label="Отзывы клиентов">${cards}</ul>
-        <div class="review-nav">
-          ${btn({ variant: "icon", className: "review-nav-btn", attrs: 'aria-label="Предыдущие отзывы" data-reviews-dir="-1"', children: icon("chevron-left", "size-5") })}
-          <p class="review-progress" id="review-progress" aria-live="polite">1 из ${site.reviews.length}</p>
-          ${btn({ variant: "icon", className: "review-nav-btn", attrs: 'aria-label="Следующие отзывы" data-reviews-dir="1"', children: icon("chevron-right", "size-5") })}
+        <ul id="review-track" class="review-track mt-10 md:mt-14 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3">${cards}</ul>
+        <div class="mt-4 flex justify-center gap-3 md:hidden">
+          ${btn({ variant: "icon", attrs: 'aria-label="Предыдущие отзывы" data-reviews-dir="-1"', children: icon("chevron-left", "size-5") })}
+          ${btn({ variant: "icon", attrs: 'aria-label="Следующие отзывы" data-reviews-dir="1"', children: icon("chevron-right", "size-5") })}
         </div>
       </div>
     </section>`;
@@ -862,10 +749,7 @@
 
   function renderPills() {
     return `<div role="group" aria-label="Категории услуг" class="req-pills" id="req-pills">${[ALL, ...groups]
-      .map((g) => {
-        const label = g === ALL ? ALL : priceGroupLabel(g);
-        return `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(label)}</button>`;
-      })
+      .map((g) => `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(g)}</button>`)
       .join("")}</div>`;
   }
 
@@ -874,15 +758,14 @@
     const preview = b.items.slice(0, 4);
     const list =
       b.items.length === 0
-        ? `<p class="req-mini-empty">Отметьте услуги в прайсе</p>`
+        ? `<p class="req-mini-empty">Отметьте услуги слева</p>`
         : `<ul class="req-mini-list">${preview.map((i) => `<li>${esc(i.title)}</li>`).join("")}${b.items.length > preview.length ? `<li aria-label="и другие">…</li>` : ""}</ul>`;
     const total =
       b.total > 0
         ? `<span class="req-mini-from">от</span><span class="req-mini-sum">${formatPrice(b.total)}</span>`
         : `<span class="req-mini-sum">—</span>`;
-    const countLabel = b.items.length ? `<span class="req-mini-count">${b.items.length}</span>` : "";
     return `<aside aria-label="Смета, кратко" class="req-mini glass lg:hidden" id="req-mini">
-      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета${countLabel}</p>
+      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета</p>
       ${list}
       <div class="req-mini-total" aria-live="polite">${total}</div>
       <button type="button" data-go-form class="req-mini-cta">К заявке${icon("arrow-right", "size-3.5")}</button>
@@ -894,14 +777,14 @@
     if (!b.items.length) {
       return `<p class="mt-5 text-sm leading-relaxed text-chrome">Отметьте услуги <span class="lg:hidden">в списке</span><span class="hidden lg:inline">слева</span> — смета соберётся здесь.</p>`;
     }
-    return `<ul class="req-sel mt-5 flex flex-col gap-2.5">${b.items
+    return `<ul class="req-sel mt-5 flex flex-col gap-3.5">${b.items
       .map(
-        (item) => `<li class="req-sel-row flex items-center gap-3">
+        (item) => `<li class="req-sel-row flex items-start gap-3">
           <span class="min-w-0 flex-1">
+            <span class="req-sel-cat">${esc(item.group)}</span>
             <span class="req-sel-title">${esc(item.title)}</span>
-            <span class="req-sel-cat">${esc(priceGroupLabel(item.group))}</span>
           </span>
-          <span class="req-sel-price tabular-nums">${esc(itemPriceLabel(item))}</span>
+          <span class="req-sel-price tabular-nums">${item.price === undefined ? "по запросу" : formatPrice(item.price)}</span>
           <button type="button" data-remove-item="${esc(item.key)}" aria-label="Убрать: ${esc(item.title)}" class="req-x">${icon("x", "size-4")}</button>
         </li>`
       )
@@ -926,7 +809,7 @@
       <ul class="req-form-services-list">${b.items
         .map(
           (item) =>
-            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">${esc(itemPriceLabel(item))}</span></li>`
+            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">от ${formatPrice(item.price)}</span></li>`
         )
         .join("")}</ul>
     </div>`;
@@ -953,7 +836,7 @@
     }
     const consentErr = state.formTried && !state.form.consent;
     return `<form id="lead-form-wrap" novalidate class="req-form">
-      <div id="req-form-services-slot">${renderFormServicesSummary()}</div>
+      ${renderFormServicesSummary()}
       <div class="req-form-fields">
         ${field("lead-name", "name", "Ваше имя", false, 'type="text" autocomplete="name" data-field="name"')}
         ${field("lead-phone", "phone", "Телефон", false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" data-field="phone"')}
@@ -1002,9 +885,8 @@
       <div class="req-total-block mt-6 border-t border-white/10 pt-5">
         <div class="req-total-line${hasSum ? " req-total-line--has-sum" : ""}">
           <p class="req-total-label eyebrow !text-chrome">Расчётная стоимость</p>
-          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${hasSum ? totalLine : "—"}</span>
+          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${totalLine}</span>
         </div>
-        <p class="req-total-note" id="req-total-note">${esc(totalNoteText())}</p>
       </div>
       <div class="req-standard-wrap mt-6">${renderPriceStandardNote()}</div>
       <div id="lead-form-slot" class="req-form-slot">${renderForm()}</div>
@@ -1017,12 +899,12 @@
 
   function isPriceGroupOpen(group) {
     if (state.category !== ALL) return state.category === group;
-    return state.priceGroupOpen[group] !== false;
+    return !!state.priceGroupOpen[group];
   }
 
   function togglePriceGroup(group) {
     if (state.category !== ALL) return;
-    state.priceGroupOpen[group] = !isPriceGroupOpen(group);
+    state.priceGroupOpen[group] = !state.priceGroupOpen[group];
     const list = document.getElementById("req-list");
     if (list) list.innerHTML = renderRequestList();
   }
@@ -1039,17 +921,15 @@
         const slug = priceGroupSlug(group);
         const open = isPriceGroupOpen(group);
         const accordion = state.category === ALL;
-        const label = priceGroupLabel(group);
-        const count = `<span class="req-group-count">${items.length}</span>`;
         const head =
           accordion
             ? `<h3 class="req-group-heading">
               <button type="button" class="req-group-toggle" aria-expanded="${open}" aria-controls="req-gr-body-${slug}" id="req-gr-${slug}" data-req-group-toggle="${esc(group)}">
-                <span class="req-group-title-text">${esc(label)}</span>
-                <span class="req-group-meta">${count}${icon("chevron-down", "req-group-chevron size-5")}</span>
+                <span class="req-group-title-text">${esc(group)}</span>
+                <span class="req-group-meta" aria-hidden="true">${icon("chevron-down", "req-group-chevron size-5")}</span>
               </button>
             </h3>`
-            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(label)}</span>${count}</h3>`;
+            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(group)}</span></h3>`;
         return `<section class="req-group${open ? " req-group--open" : ""}" data-req-group="${esc(group)}">
           ${head}
           <div class="req-group-rows" id="req-gr-body-${slug}" ${open ? "" : "hidden"}>${items.map((item) => renderPriceRow(item, { hideGroup: true })).join("")}</div>
@@ -1063,13 +943,13 @@
       ${backdrop("studio-car", 0.5)}
       <div class="container-x">
         <div class="req-layout">
+          <div class="req-layout-filters mt-2 lg:mt-0">${renderPills()}</div>
           ${heading({
             ...site.sections.request,
             id: "request-title",
-            className: "req-layout-intro req-aside-head max-w-3xl",
+            className: "req-layout-intro req-aside-head max-w-none",
             leadClass: "mt-3 text-sm md:text-base",
           })}
-          <div class="req-layout-filters">${renderPills()}</div>
           <div class="req-layout-list req-split min-w-0">
             <div class="req-list min-w-0" id="req-list">${renderRequestList()}</div>
             ${renderMini()}
@@ -1241,14 +1121,10 @@
       const hasSum = b.total > 0;
       if (line) line.classList.toggle("req-total-line--has-sum", hasSum);
       if (totalEl) {
-        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "—";
+        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "";
         totalEl.setAttribute("aria-hidden", hasSum ? "false" : "true");
       }
-      const note = document.getElementById("req-total-note");
-      if (note) note.textContent = totalNoteText();
     }
-    const servicesSlot = document.getElementById("req-form-services-slot");
-    if (servicesSlot && !state.formDone) servicesSlot.innerHTML = renderFormServicesSummary();
     document.querySelectorAll(".req-row").forEach((row) => {
       const key = row.getAttribute("data-toggle-item");
       row.setAttribute("aria-pressed", String(booking().isSelected(key)));
@@ -1322,9 +1198,7 @@
 
   function goToForm() {
     const el = document.getElementById("lead-name") || document.getElementById("lead-form-wrap");
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - headerScrollInset() - 16;
-    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
+    el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     window.setTimeout(() => document.getElementById("lead-name")?.focus({ preventScroll: true }), 600);
   }
 
@@ -1339,83 +1213,41 @@
       const topbar = document.getElementById("site-topbar");
       const topbarH = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
       const h = Math.ceil(header.getBoundingClientRect().height);
-      const root = document.documentElement;
-      root.style.setProperty("--topbar-offset", `${topbarH}px`);
-      root.style.setProperty("--header-offset", `${h + topbarH}px`);
-      const banner = document.getElementById("cookie-banner");
-      let menuGap = 12;
-      if (banner && !banner.hidden) {
-        const rect = banner.getBoundingClientRect();
-        if (rect.height > 8 && rect.top < window.innerHeight) {
-          menuGap = Math.max(12, Math.ceil(window.innerHeight - rect.top + 10));
-        }
-      }
-      header.style.setProperty("--header-menu-bottom", `${menuGap}px`);
-    };
-
-    const navLinks = () => header.querySelectorAll("a.header-nav-link, a.header-mobile-link");
-
-    const updateActiveNav = () => {
-      const marker = headerScrollInset() + 28;
-      let current = "";
-      site.nav.forEach((item) => {
-        const id = String(item.href || "").replace(/^#/, "");
-        const section = id ? document.getElementById(id) : null;
-        if (!section) return;
-        if (section.getBoundingClientRect().top <= marker) current = item.href;
-      });
-      navLinks().forEach((link) => {
-        const on = Boolean(current) && link.getAttribute("href") === current;
-        link.classList.toggle("is-active", on);
-        if (on) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-      });
+      document.documentElement.style.setProperty("--topbar-offset", `${topbarH}px`);
+      document.documentElement.style.setProperty("--header-offset", `${h + topbarH}px`);
     };
 
     const setScrolled = () => {
       header.classList.toggle("is-scrolled", window.scrollY > 10);
       setHeaderOffset();
-      updateActiveNav();
     };
 
-    const closeMenu = ({ restoreFocus = false } = {}) => {
+    const closeMenu = () => {
       if (!menuBtn || !mobileNav) return;
-      const wasOpen = menuBtn.getAttribute("aria-expanded") === "true";
       mobileNav.hidden = true;
       menuBtn.setAttribute("aria-expanded", "false");
       menuBtn.setAttribute("aria-label", "Открыть меню");
       header.classList.remove("is-menu-open");
       setHeaderOffset();
-      if (restoreFocus && wasOpen) menuBtn.focus();
     };
 
-    const openMenu = ({ focusFirst = false } = {}) => {
+    const openMenu = () => {
       if (!menuBtn || !mobileNav) return;
       mobileNav.hidden = false;
       menuBtn.setAttribute("aria-expanded", "true");
       menuBtn.setAttribute("aria-label", "Закрыть меню");
       header.classList.add("is-menu-open");
       setHeaderOffset();
-      if (focusFirst) mobileNav.querySelector("a")?.focus({ preventScroll: true });
     };
 
-    const toggleMenu = ({ focusFirst = false } = {}) => {
+    const toggleMenu = () => {
       if (!mobileNav) return;
-      if (mobileNav.hidden) openMenu({ focusFirst });
-      else closeMenu({ restoreFocus: focusFirst });
+      if (mobileNav.hidden) openMenu();
+      else closeMenu();
     };
 
     setScrolled();
     setHeaderOffset();
-    requestAnimationFrame(setHeaderOffset);
-    const cookieBanner = document.getElementById("cookie-banner");
-    if (cookieBanner) {
-      new MutationObserver(setHeaderOffset).observe(cookieBanner, {
-        attributes: true,
-        attributeFilter: ["hidden"],
-      });
-      if (window.ResizeObserver) new ResizeObserver(setHeaderOffset).observe(cookieBanner);
-    }
 
     let ticking = false;
     window.addEventListener(
@@ -1438,17 +1270,15 @@
 
     menuBtn?.addEventListener("click", (event) => {
       event.stopPropagation();
-      toggleMenu({ focusFirst: event.detail === 0 });
+      toggleMenu();
     });
 
-    header.querySelector(".header-menu-backdrop")?.addEventListener("click", () => closeMenu());
-
-    mobileNav?.querySelectorAll("a.header-mobile-link").forEach((link) => {
+    mobileNav?.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => closeMenu());
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu({ restoreFocus: true });
+      if (event.key === "Escape") closeMenu();
     });
 
     document.addEventListener("click", (event) => {
@@ -1618,51 +1448,42 @@
     });
   }
 
-  function syncReviewToggles() {
-    const mobile = window.matchMedia("(max-width: 767.98px)").matches;
-    document.querySelectorAll("#reviews [data-toggle-review]").forEach((btn) => {
-      const quote = btn.closest("[data-review]")?.querySelector(".review-text");
-      if (!quote) return;
-      if (!mobile) {
-        btn.hidden = true;
-        return;
-      }
-      const open = btn.getAttribute("aria-expanded") === "true";
-      btn.hidden = open ? false : quote.scrollHeight <= quote.clientHeight + 2;
-    });
-  }
-
-  function syncReviewChrome() {
-    const track = document.getElementById("review-track");
-    if (!track) return;
-    const cards = [...track.querySelectorAll(".review-card")];
-    const label = document.getElementById("review-progress");
-    const prev = document.querySelector("#reviews [data-reviews-dir='-1']");
-    const next = document.querySelector("#reviews [data-reviews-dir='1']");
-    if (!cards.length) return;
-    const trackLeft = track.getBoundingClientRect().left;
-    let index = 0;
-    let best = Infinity;
-    cards.forEach((card, i) => {
-      const dist = Math.abs(card.getBoundingClientRect().left - trackLeft);
-      if (dist < best) {
-        best = dist;
-        index = i;
-      }
-    });
-    if (label) label.textContent = `${index + 1} из ${cards.length}`;
-    const mobile = window.matchMedia("(max-width: 767.98px)").matches;
-    if (prev) prev.disabled = !mobile || index <= 0;
-    if (next) next.disabled = !mobile || index >= cards.length - 1;
-    syncReviewToggles();
-  }
-
   function bindReviews() {
     const track = document.getElementById("review-track");
-    if (!track) return;
-    track.addEventListener("scroll", () => syncReviewChrome(), { passive: true });
-    window.addEventListener("resize", () => syncReviewChrome());
-    syncReviewChrome();
+    if (!track || reducedMotion()) return;
+    const cards = track.querySelectorAll(".review-card");
+    if (!cards.length) return;
+    const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (fineHover) return;
+
+    const clearPressed = () => {
+      cards.forEach((c) => c.classList.remove("review-card--pressed"));
+    };
+
+    track.addEventListener("scroll", clearPressed, { passive: true });
+
+    const gridLayout = window.matchMedia("(min-width: 768px)").matches;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const card = entry.target;
+          const prominent = entry.isIntersecting && entry.intersectionRatio >= 0.62;
+          card.classList.toggle("review-card--in-view", prominent);
+        });
+      },
+      gridLayout
+        ? { root: null, threshold: [0, 0.35, 0.62] }
+        : { root: track, threshold: [0, 0.35, 0.62, 0.85] },
+    );
+    cards.forEach((card) => io.observe(card));
+
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (!event.target.closest("#reviews")) clearPressed();
+      },
+      { passive: true },
+    );
   }
 
   function bindBeforeAfter() {
@@ -1895,17 +1716,14 @@
         quote?.classList.toggle("review-text-clamp", !state.reviewOpen[key]);
         reviewBtn.setAttribute("aria-expanded", String(!!state.reviewOpen[key]));
         reviewBtn.textContent = state.reviewOpen[key] ? "Свернуть" : "Читать полностью";
-        syncReviewToggles();
         return;
       }
       const dirBtn = event.target.closest("[data-reviews-dir]");
-      if (dirBtn && !dirBtn.disabled) {
+      if (dirBtn) {
         const track = document.getElementById("review-track");
         if (track) {
           const dir = Number(dirBtn.getAttribute("data-reviews-dir"));
-          const card = track.querySelector(".review-card");
-          const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
-          const width = (card?.getBoundingClientRect().width ?? track.clientWidth) + gap;
+          const width = (track.firstElementChild?.getBoundingClientRect().width ?? track.clientWidth * 0.78) + 12;
           track.scrollBy({ left: dir * width, behavior: reducedMotion() ? "auto" : "smooth" });
         }
         return;
