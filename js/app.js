@@ -96,9 +96,25 @@
     return {
       items,
       total: items.reduce((sum, item) => sum + (item.price ?? 0), 0),
-      hasOnRequest: items.some((item) => item.price === undefined),
+      hasOnRequest: items.some((item) => item.price === undefined || item.price === null),
       isSelected: (key) => state.selected.includes(key),
     };
+  }
+
+  function priceGroupLabel(group) {
+    const map = site.priceGroupLabels || {};
+    return map[group] || group;
+  }
+
+  function itemPriceLabel(item) {
+    if (item.price === undefined || item.price === null) return "по запросу";
+    return `от ${formatPrice(item.price)}`;
+  }
+
+  function totalNoteText() {
+    const note = site.sections.request.totalNote || "";
+    const extra = booking().hasOnRequest ? "; позиции «по запросу» мастер оценит на осмотре" : "";
+    return `* ${note}${extra}`;
   }
 
   function toggleItem(key) {
@@ -798,7 +814,10 @@
 
   function renderPills() {
     return `<div role="group" aria-label="Категории услуг" class="req-pills" id="req-pills">${[ALL, ...groups]
-      .map((g) => `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(g)}</button>`)
+      .map((g) => {
+        const label = g === ALL ? ALL : priceGroupLabel(g);
+        return `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(label)}</button>`;
+      })
       .join("")}</div>`;
   }
 
@@ -807,14 +826,15 @@
     const preview = b.items.slice(0, 4);
     const list =
       b.items.length === 0
-        ? `<p class="req-mini-empty">Отметьте услуги слева</p>`
+        ? `<p class="req-mini-empty">Отметьте услуги в прайсе</p>`
         : `<ul class="req-mini-list">${preview.map((i) => `<li>${esc(i.title)}</li>`).join("")}${b.items.length > preview.length ? `<li aria-label="и другие">…</li>` : ""}</ul>`;
     const total =
       b.total > 0
         ? `<span class="req-mini-from">от</span><span class="req-mini-sum">${formatPrice(b.total)}</span>`
         : `<span class="req-mini-sum">—</span>`;
+    const countLabel = b.items.length ? `<span class="req-mini-count">${b.items.length}</span>` : "";
     return `<aside aria-label="Смета, кратко" class="req-mini glass lg:hidden" id="req-mini">
-      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета</p>
+      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета${countLabel}</p>
       ${list}
       <div class="req-mini-total" aria-live="polite">${total}</div>
       <button type="button" data-go-form class="req-mini-cta">К заявке${icon("arrow-right", "size-3.5")}</button>
@@ -826,14 +846,14 @@
     if (!b.items.length) {
       return `<p class="mt-5 text-sm leading-relaxed text-chrome">Отметьте услуги <span class="lg:hidden">в списке</span><span class="hidden lg:inline">слева</span> — смета соберётся здесь.</p>`;
     }
-    return `<ul class="req-sel mt-5 flex flex-col gap-3.5">${b.items
+    return `<ul class="req-sel mt-5 flex flex-col gap-2.5">${b.items
       .map(
-        (item) => `<li class="req-sel-row flex items-start gap-3">
+        (item) => `<li class="req-sel-row flex items-center gap-3">
           <span class="min-w-0 flex-1">
-            <span class="req-sel-cat">${esc(item.group)}</span>
             <span class="req-sel-title">${esc(item.title)}</span>
+            <span class="req-sel-cat">${esc(priceGroupLabel(item.group))}</span>
           </span>
-          <span class="req-sel-price tabular-nums">${item.price === undefined ? "по запросу" : formatPrice(item.price)}</span>
+          <span class="req-sel-price tabular-nums">${esc(itemPriceLabel(item))}</span>
           <button type="button" data-remove-item="${esc(item.key)}" aria-label="Убрать: ${esc(item.title)}" class="req-x">${icon("x", "size-4")}</button>
         </li>`
       )
@@ -858,7 +878,7 @@
       <ul class="req-form-services-list">${b.items
         .map(
           (item) =>
-            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">от ${formatPrice(item.price)}</span></li>`
+            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">${esc(itemPriceLabel(item))}</span></li>`
         )
         .join("")}</ul>
     </div>`;
@@ -885,7 +905,7 @@
     }
     const consentErr = state.formTried && !state.form.consent;
     return `<form id="lead-form-wrap" novalidate class="req-form">
-      ${renderFormServicesSummary()}
+      <div id="req-form-services-slot">${renderFormServicesSummary()}</div>
       <div class="req-form-fields">
         ${field("lead-name", "name", "Ваше имя", false, 'type="text" autocomplete="name" data-field="name"')}
         ${field("lead-phone", "phone", "Телефон", false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" data-field="phone"')}
@@ -934,8 +954,9 @@
       <div class="req-total-block mt-6 border-t border-white/10 pt-5">
         <div class="req-total-line${hasSum ? " req-total-line--has-sum" : ""}">
           <p class="req-total-label eyebrow !text-chrome">Расчётная стоимость</p>
-          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${totalLine}</span>
+          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${hasSum ? totalLine : "—"}</span>
         </div>
+        <p class="req-total-note" id="req-total-note">${esc(totalNoteText())}</p>
       </div>
       <div class="req-standard-wrap mt-6">${renderPriceStandardNote()}</div>
       <div id="lead-form-slot" class="req-form-slot">${renderForm()}</div>
@@ -948,12 +969,12 @@
 
   function isPriceGroupOpen(group) {
     if (state.category !== ALL) return state.category === group;
-    return !!state.priceGroupOpen[group];
+    return state.priceGroupOpen[group] !== false;
   }
 
   function togglePriceGroup(group) {
     if (state.category !== ALL) return;
-    state.priceGroupOpen[group] = !state.priceGroupOpen[group];
+    state.priceGroupOpen[group] = !isPriceGroupOpen(group);
     const list = document.getElementById("req-list");
     if (list) list.innerHTML = renderRequestList();
   }
@@ -970,15 +991,17 @@
         const slug = priceGroupSlug(group);
         const open = isPriceGroupOpen(group);
         const accordion = state.category === ALL;
+        const label = priceGroupLabel(group);
+        const count = `<span class="req-group-count">${items.length}</span>`;
         const head =
           accordion
             ? `<h3 class="req-group-heading">
               <button type="button" class="req-group-toggle" aria-expanded="${open}" aria-controls="req-gr-body-${slug}" id="req-gr-${slug}" data-req-group-toggle="${esc(group)}">
-                <span class="req-group-title-text">${esc(group)}</span>
-                <span class="req-group-meta" aria-hidden="true">${icon("chevron-down", "req-group-chevron size-5")}</span>
+                <span class="req-group-title-text">${esc(label)}</span>
+                <span class="req-group-meta">${count}${icon("chevron-down", "req-group-chevron size-5")}</span>
               </button>
             </h3>`
-            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(group)}</span></h3>`;
+            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(label)}</span>${count}</h3>`;
         return `<section class="req-group${open ? " req-group--open" : ""}" data-req-group="${esc(group)}">
           ${head}
           <div class="req-group-rows" id="req-gr-body-${slug}" ${open ? "" : "hidden"}>${items.map((item) => renderPriceRow(item, { hideGroup: true })).join("")}</div>
@@ -992,13 +1015,13 @@
       ${backdrop("studio-car", 0.5)}
       <div class="container-x">
         <div class="req-layout">
-          <div class="req-layout-filters mt-2 lg:mt-0">${renderPills()}</div>
           ${heading({
             ...site.sections.request,
             id: "request-title",
-            className: "req-layout-intro req-aside-head max-w-none",
+            className: "req-layout-intro req-aside-head max-w-3xl",
             leadClass: "mt-3 text-sm md:text-base",
           })}
+          <div class="req-layout-filters">${renderPills()}</div>
           <div class="req-layout-list req-split min-w-0">
             <div class="req-list min-w-0" id="req-list">${renderRequestList()}</div>
             ${renderMini()}
@@ -1160,10 +1183,14 @@
       const hasSum = b.total > 0;
       if (line) line.classList.toggle("req-total-line--has-sum", hasSum);
       if (totalEl) {
-        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "";
+        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "—";
         totalEl.setAttribute("aria-hidden", hasSum ? "false" : "true");
       }
+      const note = document.getElementById("req-total-note");
+      if (note) note.textContent = totalNoteText();
     }
+    const servicesSlot = document.getElementById("req-form-services-slot");
+    if (servicesSlot && !state.formDone) servicesSlot.innerHTML = renderFormServicesSummary();
     document.querySelectorAll(".req-row").forEach((row) => {
       const key = row.getAttribute("data-toggle-item");
       row.setAttribute("aria-pressed", String(booking().isSelected(key)));
@@ -1237,7 +1264,9 @@
 
   function goToForm() {
     const el = document.getElementById("lead-name") || document.getElementById("lead-form-wrap");
-    el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerScrollInset() - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
     window.setTimeout(() => document.getElementById("lead-name")?.focus({ preventScroll: true }), 600);
   }
 
