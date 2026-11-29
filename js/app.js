@@ -346,6 +346,26 @@
     </section>`;
   }
 
+  function renderHeaderContacts() {
+    const contacts = site.contacts || {};
+    const phone = contacts.phone || "";
+    const tel = phone.replace(/[^\d+]/g, "");
+    const schedule = `${contacts.schedule || ""}${contacts.scheduleNote || ""}`.trim();
+    const vk = site.social && site.social.vk;
+    const phoneLink = phone
+      ? `<a class="header-mobile-phone" href="tel:${esc(tel)}">${icon("phone", "size-4")}<span><span class="header-mobile-phone-label">Позвонить</span><span class="header-mobile-phone-num">${esc(phone)}</span></span></a>`
+      : "";
+    const hours = schedule
+      ? `<p class="header-mobile-hours">${icon("clock", "size-4")}<span>${esc(schedule)}</span></p>`
+      : "";
+    const vkLink =
+      vk && vk.url
+        ? `<a class="header-mobile-vk" href="${esc(vk.url)}" target="_blank" rel="noopener noreferrer">${esc(vk.title || "ВКонтакте")}</a>`
+        : "";
+    if (!phoneLink && !hours && !vkLink) return "";
+    return `<div class="header-mobile-contacts">${phoneLink}${hours}${vkLink}</div>`;
+  }
+
   function renderHeader() {
     const links = site.nav
       .map(
@@ -360,24 +380,27 @@
       )
       .join("");
     return `<header id="site-header">
+      <button type="button" class="header-menu-backdrop" tabindex="-1" aria-hidden="true"></button>
       <div class="container-x header-inner">
-        <div class="glass header-bar flex items-center justify-between gap-4 rounded-full py-2 pl-3 pr-2 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]">
-          <a href="#hero" class="brand-lockup brand-lockup--monogram" aria-label="${esc(site.brand.name)} — на главную">
+        <div class="glass header-bar flex items-center justify-between gap-3 rounded-full py-2 pl-3 pr-2 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]">
+          <a href="#hero" class="brand-lockup brand-lockup--monogram" aria-label="${esc(site.brand.name)} Detailing — на главную">
             ${brandMonogramLetters()}
+            <span class="header-brand-aside">Detailing</span>
           </a>
           <nav aria-label="Разделы" class="header-nav hidden lg:block">
             <ul class="m-0 flex list-none gap-1 p-0">${links}</ul>
           </nav>
           <div class="header-actions">
-            ${btn({ variant: "primary", href: "#request", className: "!min-h-11 !px-5 !text-[13px]", children: "Записаться" })}
+            ${btn({ variant: "primary", href: "#request", className: "header-cta !min-h-11 !px-5 !text-[13px]", children: "Записаться" })}
             <button type="button" class="header-menu-btn lg:hidden" id="header-menu-btn" aria-expanded="false" aria-controls="header-nav-mobile" aria-label="Открыть меню">
               ${icon("menu", "size-5 header-menu-icon")}
               ${icon("x", "size-5 header-menu-close")}
             </button>
           </div>
         </div>
-        <nav id="header-nav-mobile" class="header-mobile-nav lg:hidden" hidden>
+        <nav id="header-nav-mobile" class="header-mobile-nav lg:hidden" aria-label="Разделы" hidden>
           <ul class="m-0 list-none p-0">${mobileLinks}</ul>
+          ${renderHeaderContacts()}
         </nav>
       </div>
     </header>`;
@@ -1281,41 +1304,83 @@
       const topbar = document.getElementById("site-topbar");
       const topbarH = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
       const h = Math.ceil(header.getBoundingClientRect().height);
-      document.documentElement.style.setProperty("--topbar-offset", `${topbarH}px`);
-      document.documentElement.style.setProperty("--header-offset", `${h + topbarH}px`);
+      const root = document.documentElement;
+      root.style.setProperty("--topbar-offset", `${topbarH}px`);
+      root.style.setProperty("--header-offset", `${h + topbarH}px`);
+      const banner = document.getElementById("cookie-banner");
+      let menuGap = 12;
+      if (banner && !banner.hidden) {
+        const rect = banner.getBoundingClientRect();
+        if (rect.height > 8 && rect.top < window.innerHeight) {
+          menuGap = Math.max(12, Math.ceil(window.innerHeight - rect.top + 10));
+        }
+      }
+      header.style.setProperty("--header-menu-bottom", `${menuGap}px`);
+    };
+
+    const navLinks = () => header.querySelectorAll("a.header-nav-link, a.header-mobile-link");
+
+    const updateActiveNav = () => {
+      const marker = headerScrollInset() + 28;
+      let current = "";
+      site.nav.forEach((item) => {
+        const id = String(item.href || "").replace(/^#/, "");
+        const section = id ? document.getElementById(id) : null;
+        if (!section) return;
+        if (section.getBoundingClientRect().top <= marker) current = item.href;
+      });
+      navLinks().forEach((link) => {
+        const on = Boolean(current) && link.getAttribute("href") === current;
+        link.classList.toggle("is-active", on);
+        if (on) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
     };
 
     const setScrolled = () => {
       header.classList.toggle("is-scrolled", window.scrollY > 10);
       setHeaderOffset();
+      updateActiveNav();
     };
 
-    const closeMenu = () => {
+    const closeMenu = ({ restoreFocus = false } = {}) => {
       if (!menuBtn || !mobileNav) return;
+      const wasOpen = menuBtn.getAttribute("aria-expanded") === "true";
       mobileNav.hidden = true;
       menuBtn.setAttribute("aria-expanded", "false");
       menuBtn.setAttribute("aria-label", "Открыть меню");
       header.classList.remove("is-menu-open");
       setHeaderOffset();
+      if (restoreFocus && wasOpen) menuBtn.focus();
     };
 
-    const openMenu = () => {
+    const openMenu = ({ focusFirst = false } = {}) => {
       if (!menuBtn || !mobileNav) return;
       mobileNav.hidden = false;
       menuBtn.setAttribute("aria-expanded", "true");
       menuBtn.setAttribute("aria-label", "Закрыть меню");
       header.classList.add("is-menu-open");
       setHeaderOffset();
+      if (focusFirst) mobileNav.querySelector("a")?.focus({ preventScroll: true });
     };
 
-    const toggleMenu = () => {
+    const toggleMenu = ({ focusFirst = false } = {}) => {
       if (!mobileNav) return;
-      if (mobileNav.hidden) openMenu();
-      else closeMenu();
+      if (mobileNav.hidden) openMenu({ focusFirst });
+      else closeMenu({ restoreFocus: focusFirst });
     };
 
     setScrolled();
     setHeaderOffset();
+    requestAnimationFrame(setHeaderOffset);
+    const cookieBanner = document.getElementById("cookie-banner");
+    if (cookieBanner) {
+      new MutationObserver(setHeaderOffset).observe(cookieBanner, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
+      if (window.ResizeObserver) new ResizeObserver(setHeaderOffset).observe(cookieBanner);
+    }
 
     let ticking = false;
     window.addEventListener(
@@ -1338,15 +1403,17 @@
 
     menuBtn?.addEventListener("click", (event) => {
       event.stopPropagation();
-      toggleMenu();
+      toggleMenu({ focusFirst: event.detail === 0 });
     });
 
-    mobileNav?.querySelectorAll("a").forEach((link) => {
+    header.querySelector(".header-menu-backdrop")?.addEventListener("click", () => closeMenu());
+
+    mobileNav?.querySelectorAll("a.header-mobile-link").forEach((link) => {
       link.addEventListener("click", () => closeMenu());
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") closeMenu({ restoreFocus: true });
     });
 
     document.addEventListener("click", (event) => {
