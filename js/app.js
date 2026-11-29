@@ -707,7 +707,13 @@
   }
 
   function reviewQuote(review) {
-    return `«${review.text}»`;
+    let text = String(review.text || "")
+      .replace(/\s*\n+\s*/g, " ")
+      .replace(/[ \t]{2,}/g, " ")
+      .trim();
+    const wrapped = text.match(/^[«"“„]\s*([\s\S]*?)\s*[»"”]([.!?…]?)$/);
+    if (wrapped) text = `${wrapped[1].trim()}${wrapped[2] || ""}`;
+    return `«${text}»`;
   }
 
   function reviewServiceTheme(text) {
@@ -734,42 +740,46 @@
   function renderReviews() {
     if (!site.reviews.length) return "";
     const s = site.reviewSummary;
+    const yandexTarget = ' target="_blank" rel="noopener noreferrer"';
     const cards = site.reviews
       .map((r) => {
         const open = !!state.reviewOpen[r.key];
         const theme = r.serviceTheme || reviewServiceTheme(r.text);
         const yandexUrl = reviewYandexUrl(r);
-        const yandexTarget = ' target="_blank" rel="noopener noreferrer"';
-        return `<li class="review-card glass flex flex-col gap-3 rounded-2xl p-4 md:gap-4 md:p-6" data-review="${esc(r.key)}">
-          <div class="flex items-center gap-3">
-            <span aria-hidden="true" class="review-avatar display grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-ink md:size-12">${esc(r.initials)}</span>
-            <div class="min-w-0">
-              <p class="truncate text-sm font-medium text-ink md:text-base">${esc(r.author)}</p>
-              <p class="flex items-center gap-1.5 text-[13px] text-chrome">${icon("map-pin", "size-3.5")}<a class="review-yandex-source text-chrome underline-offset-2 transition-colors hover:text-amber hover:underline" href="${esc(yandexUrl)}"${yandexTarget} aria-label="Открыть отзыв ${esc(r.author)} на Яндекс Картах">${esc(r.source)}</a></p>
+        return `<li class="review-card glass" data-review="${esc(r.key)}">
+          <div class="review-card-top">
+            <span aria-hidden="true" class="review-avatar display">${esc(r.initials)}</span>
+            <div class="review-card-id">
+              <p class="review-author">${esc(r.author)}</p>
+              <p class="review-meta">
+                <span class="review-theme">${esc(theme)}</span>
+                <a class="review-yandex-source" href="${esc(yandexUrl)}"${yandexTarget} aria-label="Открыть отзыв ${esc(r.author)} на Яндекс Картах">${icon("map-pin", "size-3.5")}<span>${esc(r.source)}</span></a>
+              </p>
             </div>
+            <div class="review-stars">${stars(r.rating, `Оценка ${r.rating} из 5`, "size-3.5")}</div>
           </div>
-          <p class="review-theme text-[11px] font-semibold uppercase tracking-wide text-amber md:text-xs">${esc(theme)}</p>
-          ${stars(r.rating, `Оценка ${r.rating} из 5`)}
-          <blockquote class="review-text text-sm leading-relaxed text-ink/90 md:text-[15px] ${open ? "" : "review-text-clamp"}">${esc(reviewQuote(r)).replace(/\n/g, "<br>")}</blockquote>
-          <button type="button" class="review-toggle mt-auto self-start text-[13px] font-medium text-amber md:hidden" aria-expanded="${open}" data-toggle-review="${esc(r.key)}">${open ? "Свернуть" : "Читать полностью"}</button>
+          <blockquote class="review-text${open ? "" : " review-text-clamp"}">${esc(reviewQuote(r))}</blockquote>
+          <button type="button" class="review-toggle" aria-expanded="${open}" data-toggle-review="${esc(r.key)}">${open ? "Свернуть" : "Читать полностью"}</button>
         </li>`;
       })
       .join("");
+    const allReviewsUrl = yandexReviewsPageUrl();
     return `<section id="reviews" aria-labelledby="reviews-title" class="section isolate">
       ${backdrop("box-corridor", 0.7, "center 70%")}
       <div class="container-x">
-        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div class="review-head">
           ${heading({ ...site.sections.reviews, id: "reviews-title" })}
-          <div class="glass flex flex-wrap items-center gap-x-4 gap-y-2 self-start rounded-3xl px-5 py-4 lg:max-w-md">
-            <span class="display text-4xl font-semibold text-amber">${esc(s.rating)}</span>
+          <a class="review-summary glass" href="${esc(allReviewsUrl)}"${yandexTarget} aria-label="Оценка ${esc(s.rating)} из 5, ${esc(s.text)}. Открыть все отзывы на Яндекс Картах">
+            <span class="review-summary-score display">${esc(s.rating)}</span>
             ${stars(Math.round(Number(s.rating)), `Оценка ${s.rating} из 5`, "size-5")}
-            <span class="basis-full text-sm leading-snug text-chrome">${esc(s.text)}</span>
-          </div>
+            <span class="review-summary-note">${esc(s.text)}</span>
+          </a>
         </div>
-        <ul id="review-track" class="review-track mt-10 md:mt-14 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3">${cards}</ul>
-        <div class="mt-4 flex justify-center gap-3 md:hidden">
-          ${btn({ variant: "icon", attrs: 'aria-label="Предыдущие отзывы" data-reviews-dir="-1"', children: icon("chevron-left", "size-5") })}
-          ${btn({ variant: "icon", attrs: 'aria-label="Следующие отзывы" data-reviews-dir="1"', children: icon("chevron-right", "size-5") })}
+        <ul id="review-track" class="review-track md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3" aria-label="Отзывы клиентов">${cards}</ul>
+        <div class="review-nav">
+          ${btn({ variant: "icon", className: "review-nav-btn", attrs: 'aria-label="Предыдущие отзывы" data-reviews-dir="-1"', children: icon("chevron-left", "size-5") })}
+          <p class="review-progress" id="review-progress" aria-live="polite">1 из ${site.reviews.length}</p>
+          ${btn({ variant: "icon", className: "review-nav-btn", attrs: 'aria-label="Следующие отзывы" data-reviews-dir="1"', children: icon("chevron-right", "size-5") })}
         </div>
       </div>
     </section>`;
@@ -1686,42 +1696,51 @@
     });
   }
 
+  function syncReviewToggles() {
+    const mobile = window.matchMedia("(max-width: 767.98px)").matches;
+    document.querySelectorAll("#reviews [data-toggle-review]").forEach((btn) => {
+      const quote = btn.closest("[data-review]")?.querySelector(".review-text");
+      if (!quote) return;
+      if (!mobile) {
+        btn.hidden = true;
+        return;
+      }
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.hidden = open ? false : quote.scrollHeight <= quote.clientHeight + 2;
+    });
+  }
+
+  function syncReviewChrome() {
+    const track = document.getElementById("review-track");
+    if (!track) return;
+    const cards = [...track.querySelectorAll(".review-card")];
+    const label = document.getElementById("review-progress");
+    const prev = document.querySelector("#reviews [data-reviews-dir='-1']");
+    const next = document.querySelector("#reviews [data-reviews-dir='1']");
+    if (!cards.length) return;
+    const trackLeft = track.getBoundingClientRect().left;
+    let index = 0;
+    let best = Infinity;
+    cards.forEach((card, i) => {
+      const dist = Math.abs(card.getBoundingClientRect().left - trackLeft);
+      if (dist < best) {
+        best = dist;
+        index = i;
+      }
+    });
+    if (label) label.textContent = `${index + 1} из ${cards.length}`;
+    const mobile = window.matchMedia("(max-width: 767.98px)").matches;
+    if (prev) prev.disabled = !mobile || index <= 0;
+    if (next) next.disabled = !mobile || index >= cards.length - 1;
+    syncReviewToggles();
+  }
+
   function bindReviews() {
     const track = document.getElementById("review-track");
-    if (!track || reducedMotion()) return;
-    const cards = track.querySelectorAll(".review-card");
-    if (!cards.length) return;
-    const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (fineHover) return;
-
-    const clearPressed = () => {
-      cards.forEach((c) => c.classList.remove("review-card--pressed"));
-    };
-
-    track.addEventListener("scroll", clearPressed, { passive: true });
-
-    const gridLayout = window.matchMedia("(min-width: 768px)").matches;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const card = entry.target;
-          const prominent = entry.isIntersecting && entry.intersectionRatio >= 0.62;
-          card.classList.toggle("review-card--in-view", prominent);
-        });
-      },
-      gridLayout
-        ? { root: null, threshold: [0, 0.35, 0.62] }
-        : { root: track, threshold: [0, 0.35, 0.62, 0.85] },
-    );
-    cards.forEach((card) => io.observe(card));
-
-    document.addEventListener(
-      "pointerdown",
-      (event) => {
-        if (!event.target.closest("#reviews")) clearPressed();
-      },
-      { passive: true },
-    );
+    if (!track) return;
+    track.addEventListener("scroll", () => syncReviewChrome(), { passive: true });
+    window.addEventListener("resize", () => syncReviewChrome());
+    syncReviewChrome();
   }
 
   function bindBeforeAfter() {
@@ -1954,14 +1973,17 @@
         quote?.classList.toggle("review-text-clamp", !state.reviewOpen[key]);
         reviewBtn.setAttribute("aria-expanded", String(!!state.reviewOpen[key]));
         reviewBtn.textContent = state.reviewOpen[key] ? "Свернуть" : "Читать полностью";
+        syncReviewToggles();
         return;
       }
       const dirBtn = event.target.closest("[data-reviews-dir]");
-      if (dirBtn) {
+      if (dirBtn && !dirBtn.disabled) {
         const track = document.getElementById("review-track");
         if (track) {
           const dir = Number(dirBtn.getAttribute("data-reviews-dir"));
-          const width = (track.firstElementChild?.getBoundingClientRect().width ?? track.clientWidth * 0.78) + 12;
+          const card = track.querySelector(".review-card");
+          const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+          const width = (card?.getBoundingClientRect().width ?? track.clientWidth) + gap;
           track.scrollBy({ left: dir * width, behavior: reducedMotion() ? "auto" : "smooth" });
         }
         return;
