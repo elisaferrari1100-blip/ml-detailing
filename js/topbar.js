@@ -32,9 +32,8 @@
   const bar = document.createElement("div");
   bar.id = "site-topbar";
   bar.className = "site-topbar";
-  bar.innerHTML = `<div class="site-topbar-inner"><p class="site-topbar-meta">${addressLink}${
-    schedule ? `<span class="site-topbar-hours">${esc(schedule)}</span>` : ""
-  }</p><p class="site-topbar-actions">${phoneLink}${vkLink}</p></div>`;
+  const hours = schedule ? `<span class="site-topbar-hours">${esc(schedule)}</span>` : "";
+  bar.innerHTML = `<div class="site-topbar-inner">${addressLink}${hours}${phoneLink}${vkLink}</div>`;
 
   const app = document.getElementById("app");
   if (app) app.prepend(bar);
