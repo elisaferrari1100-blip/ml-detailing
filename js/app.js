@@ -96,9 +96,25 @@
     return {
       items,
       total: items.reduce((sum, item) => sum + (item.price ?? 0), 0),
-      hasOnRequest: items.some((item) => item.price === undefined),
+      hasOnRequest: items.some((item) => item.price === undefined || item.price === null),
       isSelected: (key) => state.selected.includes(key),
     };
+  }
+
+  function priceGroupLabel(group) {
+    const map = site.priceGroupLabels || {};
+    return map[group] || group;
+  }
+
+  function itemPriceLabel(item) {
+    if (item.price === undefined || item.price === null) return "по запросу";
+    return `от ${formatPrice(item.price)}`;
+  }
+
+  function totalNoteText() {
+    const note = site.sections.request.totalNote || "";
+    const extra = booking().hasOnRequest ? "; позиции «по запросу» мастер оценит на осмотре" : "";
+    return `* ${note}${extra}`;
   }
 
   function toggleItem(key) {
@@ -192,23 +208,72 @@
     </div>`;
   }
 
-  function workCard(card, decorative) {
-    return `<li ${decorative ? 'aria-hidden="true"' : ""} class="shrink-0 pr-4 md:pr-6">
-      <article class="work-card group relative aspect-[16/10] w-[clamp(280px,30vw,460px)] overflow-hidden rounded-2xl border border-white/[0.08] bg-graphite">
-        ${picture({ src: card.src, srcSmall: card.srcSmall, alt: card.alt, width: card.width, height: card.height, className: "block h-full w-full", imgClass: "work-card-img transition-transform duration-700 ease-out", decorative })}
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/65"></div>
-        <span class="work-badge glass absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors duration-300 md:text-[13px]">${esc(card.badge)}</span>
-      </article>
+  function worksItems() {
+    return [...(site.worksRow1 || []), ...(site.worksRow2 || [])].filter((card) => card && card.src);
+  }
+
+  function workLabel(card) {
+    const badge = String(card.badge || "").trim();
+    return badge || "Работа студии";
+  }
+
+  function workCard(card, index) {
+    const label = workLabel(card);
+    const thumb = card.srcSmall || card.src;
+    return `<li class="works-grid__item">
+      <button type="button" class="work-card" data-work-index="${index}" aria-haspopup="dialog" aria-label="Открыть фото: ${esc(label)}">
+        <img class="work-card-img" src="${esc(thumb)}" alt="" width="${Number(card.width) || 800}" height="${Number(card.height) || 800}" loading="lazy" decoding="async" draggable="false">
+        <span class="work-card__shade" aria-hidden="true"></span>
+        <span class="work-badge">${esc(label)}</span>
+        <span class="work-card__open" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3 14 10"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>
+        </span>
+      </button>
     </li>`;
   }
 
-  function worksRow(cards, direction, label) {
-    const motion = !reducedMotion();
-    const list = cards.map((c) => workCard(c, false)).join("");
-    const dup = motion ? cards.map((c) => workCard(c, true)).join("") : "";
-    return `<div class="works-row works-marquee" data-works-dir="${direction === "backward" ? "backward" : "forward"}" aria-label="${esc(label)}" tabindex="0">
-      <ul class="works-marquee-track m-0 flex list-none p-0 w-max">${list}${dup}</ul>
+  function worksLightbox() {
+    return `<div id="works-lightbox" class="works-lightbox" hidden>
+      <div class="works-lightbox__dialog" role="dialog" aria-modal="true" aria-labelledby="works-lightbox-title">
+        <div class="works-lightbox__stage">
+          <button type="button" class="works-lightbox__nav works-lightbox__nav--prev" data-works-prev aria-label="Предыдущее фото">${icon("chevron-left", "size-5")}</button>
+          <figure class="works-lightbox__figure">
+            <img class="works-lightbox__img" alt="" width="1280" height="800" decoding="async" draggable="false">
+            <button type="button" class="works-lightbox__close" data-works-close aria-label="Закрыть просмотр">${icon("x", "size-5")}</button>
+            <p class="works-lightbox__loading" hidden>Загрузка фото…</p>
+            <p class="works-lightbox__fallback" hidden>Не удалось открыть фото.</p>
+          </figure>
+          <button type="button" class="works-lightbox__nav works-lightbox__nav--next" data-works-next aria-label="Следующее фото">${icon("chevron-right", "size-5")}</button>
+        </div>
+        <div class="works-lightbox__caption">
+          <p id="works-lightbox-title" class="works-lightbox__title"></p>
+          <p class="works-lightbox__count"></p>
+          <p class="works-lightbox__job"></p>
+        </div>
+        <p class="works-lightbox__hint">Стрелки листают фото, Esc закрывает</p>
+        <p id="works-lightbox-status" class="sr-only" aria-live="polite"></p>
+      </div>
     </div>`;
+  }
+
+  function renderWorks() {
+    const cards = worksItems();
+    const meta = site.sections.works || {};
+    const note =
+      meta.note ||
+      "Пары «до и после» для этих фото не размечены — в галерее только готовые снимки. Вид работ на карточках не указан.";
+    const gallery = cards.length
+      ? `<ul class="works-grid">${cards.map((card, index) => workCard(card, index)).join("")}</ul>`
+      : `<p class="works-empty" role="status">Фото работ пока не добавлены.</p>`;
+    const count = cards.length ? `<span class="works-note__count">${cards.length} фото</span>` : "";
+    return `<section id="works" aria-labelledby="works-title" class="section pt-[clamp(56px,7vw,96px)]">
+      <div class="container-x">
+        ${heading({ eyebrow: meta.eyebrow, title: meta.title, lead: meta.lead, id: "works-title" })}
+        <p class="works-note">${count}${esc(note)}</p>
+        ${gallery}
+      </div>
+      ${worksLightbox()}
+    </section>`;
   }
 
   function heroCSSVars() {
@@ -759,7 +824,10 @@
 
   function renderPills() {
     return `<div role="group" aria-label="Категории услуг" class="req-pills" id="req-pills">${[ALL, ...groups]
-      .map((g) => `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(g)}</button>`)
+      .map((g) => {
+        const label = g === ALL ? ALL : priceGroupLabel(g);
+        return `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(label)}</button>`;
+      })
       .join("")}</div>`;
   }
 
@@ -768,14 +836,15 @@
     const preview = b.items.slice(0, 4);
     const list =
       b.items.length === 0
-        ? `<p class="req-mini-empty">Отметьте услуги слева</p>`
+        ? `<p class="req-mini-empty">Отметьте услуги в прайсе</p>`
         : `<ul class="req-mini-list">${preview.map((i) => `<li>${esc(i.title)}</li>`).join("")}${b.items.length > preview.length ? `<li aria-label="и другие">…</li>` : ""}</ul>`;
     const total =
       b.total > 0
         ? `<span class="req-mini-from">от</span><span class="req-mini-sum">${formatPrice(b.total)}</span>`
         : `<span class="req-mini-sum">—</span>`;
+    const countLabel = b.items.length ? `<span class="req-mini-count">${b.items.length}</span>` : "";
     return `<aside aria-label="Смета, кратко" class="req-mini glass lg:hidden" id="req-mini">
-      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета</p>
+      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета${countLabel}</p>
       ${list}
       <div class="req-mini-total" aria-live="polite">${total}</div>
       <button type="button" data-go-form class="req-mini-cta">К заявке${icon("arrow-right", "size-3.5")}</button>
@@ -787,14 +856,14 @@
     if (!b.items.length) {
       return `<p class="mt-5 text-sm leading-relaxed text-chrome">Отметьте услуги <span class="lg:hidden">в списке</span><span class="hidden lg:inline">слева</span> — смета соберётся здесь.</p>`;
     }
-    return `<ul class="req-sel mt-5 flex flex-col gap-3.5">${b.items
+    return `<ul class="req-sel mt-5 flex flex-col gap-2.5">${b.items
       .map(
-        (item) => `<li class="req-sel-row flex items-start gap-3">
+        (item) => `<li class="req-sel-row flex items-center gap-3">
           <span class="min-w-0 flex-1">
-            <span class="req-sel-cat">${esc(item.group)}</span>
             <span class="req-sel-title">${esc(item.title)}</span>
+            <span class="req-sel-cat">${esc(priceGroupLabel(item.group))}</span>
           </span>
-          <span class="req-sel-price tabular-nums">${item.price === undefined ? "по запросу" : formatPrice(item.price)}</span>
+          <span class="req-sel-price tabular-nums">${esc(itemPriceLabel(item))}</span>
           <button type="button" data-remove-item="${esc(item.key)}" aria-label="Убрать: ${esc(item.title)}" class="req-x">${icon("x", "size-4")}</button>
         </li>`
       )
@@ -819,7 +888,7 @@
       <ul class="req-form-services-list">${b.items
         .map(
           (item) =>
-            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">от ${formatPrice(item.price)}</span></li>`
+            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">${esc(itemPriceLabel(item))}</span></li>`
         )
         .join("")}</ul>
     </div>`;
@@ -846,7 +915,7 @@
     }
     const consentErr = state.formTried && !state.form.consent;
     return `<form id="lead-form-wrap" novalidate class="req-form">
-      ${renderFormServicesSummary()}
+      <div id="req-form-services-slot">${renderFormServicesSummary()}</div>
       <div class="req-form-fields">
         ${field("lead-name", "name", "Ваше имя", false, 'type="text" autocomplete="name" data-field="name"')}
         ${field("lead-phone", "phone", "Телефон", false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" data-field="phone"')}
@@ -895,8 +964,9 @@
       <div class="req-total-block mt-6 border-t border-white/10 pt-5">
         <div class="req-total-line${hasSum ? " req-total-line--has-sum" : ""}">
           <p class="req-total-label eyebrow !text-chrome">Расчётная стоимость</p>
-          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${totalLine}</span>
+          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${hasSum ? totalLine : "—"}</span>
         </div>
+        <p class="req-total-note" id="req-total-note">${esc(totalNoteText())}</p>
       </div>
       <div class="req-standard-wrap mt-6">${renderPriceStandardNote()}</div>
       <div id="lead-form-slot" class="req-form-slot">${renderForm()}</div>
@@ -909,12 +979,12 @@
 
   function isPriceGroupOpen(group) {
     if (state.category !== ALL) return state.category === group;
-    return !!state.priceGroupOpen[group];
+    return state.priceGroupOpen[group] !== false;
   }
 
   function togglePriceGroup(group) {
     if (state.category !== ALL) return;
-    state.priceGroupOpen[group] = !state.priceGroupOpen[group];
+    state.priceGroupOpen[group] = !isPriceGroupOpen(group);
     const list = document.getElementById("req-list");
     if (list) list.innerHTML = renderRequestList();
   }
@@ -931,15 +1001,17 @@
         const slug = priceGroupSlug(group);
         const open = isPriceGroupOpen(group);
         const accordion = state.category === ALL;
+        const label = priceGroupLabel(group);
+        const count = `<span class="req-group-count">${items.length}</span>`;
         const head =
           accordion
             ? `<h3 class="req-group-heading">
               <button type="button" class="req-group-toggle" aria-expanded="${open}" aria-controls="req-gr-body-${slug}" id="req-gr-${slug}" data-req-group-toggle="${esc(group)}">
-                <span class="req-group-title-text">${esc(group)}</span>
-                <span class="req-group-meta" aria-hidden="true">${icon("chevron-down", "req-group-chevron size-5")}</span>
+                <span class="req-group-title-text">${esc(label)}</span>
+                <span class="req-group-meta">${count}${icon("chevron-down", "req-group-chevron size-5")}</span>
               </button>
             </h3>`
-            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(group)}</span></h3>`;
+            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(label)}</span>${count}</h3>`;
         return `<section class="req-group${open ? " req-group--open" : ""}" data-req-group="${esc(group)}">
           ${head}
           <div class="req-group-rows" id="req-gr-body-${slug}" ${open ? "" : "hidden"}>${items.map((item) => renderPriceRow(item, { hideGroup: true })).join("")}</div>
@@ -953,13 +1025,13 @@
       ${backdrop("studio-car", 0.5)}
       <div class="container-x">
         <div class="req-layout">
-          <div class="req-layout-filters mt-2 lg:mt-0">${renderPills()}</div>
           ${heading({
             ...site.sections.request,
             id: "request-title",
-            className: "req-layout-intro req-aside-head max-w-none",
+            className: "req-layout-intro req-aside-head max-w-3xl",
             leadClass: "mt-3 text-sm md:text-base",
           })}
+          <div class="req-layout-filters">${renderPills()}</div>
           <div class="req-layout-list req-split min-w-0">
             <div class="req-list min-w-0" id="req-list">${renderRequestList()}</div>
             ${renderMini()}
@@ -996,17 +1068,7 @@
     app.innerHTML = `${renderHeader()}
       <main class="min-h-screen bg-obsidian text-ink">
         ${renderHero()}
-        ${
-          site.worksRow1.length
-            ? `<section id="works" aria-labelledby="works-title" class="section overflow-hidden pt-[clamp(56px,7vw,96px)]">
-                <div class="container-x">${heading({ ...site.sections.works, id: "works-title" })}</div>
-                <div class="mt-10 flex flex-col gap-4 md:mt-12 md:gap-6">
-                  ${worksRow(site.worksRow1, "forward", "Работы, первый ряд")}
-                  ${worksRow(site.worksRow2, "backward", "Работы, второй ряд")}
-                </div>
-              </section>`
-            : ""
-        }
+        ${renderWorks()}
         ${textStrip(site.strips.services, "amber")}
         ${site.services.length ? renderServices() : ""}
         ${textStrip(site.strips.brand)}
@@ -1131,10 +1193,14 @@
       const hasSum = b.total > 0;
       if (line) line.classList.toggle("req-total-line--has-sum", hasSum);
       if (totalEl) {
-        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "";
+        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "—";
         totalEl.setAttribute("aria-hidden", hasSum ? "false" : "true");
       }
+      const note = document.getElementById("req-total-note");
+      if (note) note.textContent = totalNoteText();
     }
+    const servicesSlot = document.getElementById("req-form-services-slot");
+    if (servicesSlot && !state.formDone) servicesSlot.innerHTML = renderFormServicesSummary();
     document.querySelectorAll(".req-row").forEach((row) => {
       const key = row.getAttribute("data-toggle-item");
       row.setAttribute("aria-pressed", String(booking().isSelected(key)));
@@ -1208,7 +1274,9 @@
 
   function goToForm() {
     const el = document.getElementById("lead-name") || document.getElementById("lead-form-wrap");
-    el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerScrollInset() - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
     window.setTimeout(() => document.getElementById("lead-name")?.focus({ preventScroll: true }), 600);
   }
 
@@ -1345,116 +1413,219 @@
     });
   }
 
-  function wrapWorksScroll(row, track) {
-    const half = track.scrollWidth / 2;
-    if (half <= 0) return;
-    if (row.scrollLeft >= half) row.scrollLeft -= half;
-    else if (row.scrollLeft < 0) row.scrollLeft += half;
-  }
-
   function bindWorks() {
-    const rows = document.querySelectorAll(".works-marquee");
-    if (!rows.length) return;
+    const section = document.getElementById("works");
+    const lightbox = document.getElementById("works-lightbox");
+    if (!section || !lightbox) return;
 
-    const worksSection = document.getElementById("works");
-    let sectionVisible = true;
-    if (worksSection) {
-      const io = new IntersectionObserver(([entry]) => {
-        sectionVisible = entry.isIntersecting;
-      }, { threshold: 0 });
-      io.observe(worksSection);
-    }
+    const items = worksItems();
+    if (lightbox.parentElement !== document.body) document.body.appendChild(lightbox);
 
-    const WORKS_CYCLE_MS = 18000;
+    const dialog = lightbox.querySelector(".works-lightbox__dialog");
+    const stage = lightbox.querySelector(".works-lightbox__stage");
+    const img = lightbox.querySelector(".works-lightbox__img");
+    const title = lightbox.querySelector("#works-lightbox-title");
+    const count = lightbox.querySelector(".works-lightbox__count");
+    const job = lightbox.querySelector(".works-lightbox__job");
+    const status = lightbox.querySelector("#works-lightbox-status");
+    const loading = lightbox.querySelector(".works-lightbox__loading");
+    const fallback = lightbox.querySelector(".works-lightbox__fallback");
+    const closeBtn = lightbox.querySelector("[data-works-close]");
+    const prevBtn = lightbox.querySelector("[data-works-prev]");
+    const nextBtn = lightbox.querySelector("[data-works-next]");
 
-    rows.forEach((row) => {
-      const track = row.querySelector(".works-marquee-track");
-      if (!track) return;
+    let index = 0;
+    let token = 0;
+    let open = false;
+    let lastFocus = null;
+    let swipe = null;
 
-      const dir = row.getAttribute("data-works-dir") === "backward" ? -1 : 1;
-      if (dir < 0 && track.scrollWidth > 0) row.scrollLeft = track.scrollWidth / 2;
+    const setBusy = (busy) => {
+      stage.classList.toggle("is-loading", busy);
+      if (loading) loading.hidden = !busy;
+      lightbox.setAttribute("aria-busy", busy ? "true" : "false");
+    };
 
-      let paused = false;
-      let grabbing = false;
-      let drag = null;
-      let scrollPos = row.scrollLeft;
-      let lastTs = 0;
-      let raf = 0;
+    const show = (nextIndex) => {
+      const total = items.length;
+      if (!total) return;
+      index = (nextIndex + total) % total;
+      const card = items[index];
+      const label = workLabel(card);
+      const my = ++token;
+      const full = card.src;
+      const thumb = card.srcSmall || full;
 
-      const setPaused = (value) => {
-        paused = value;
-      };
+      title.textContent = label;
+      count.textContent = `${index + 1} из ${total}`;
+      const service = String(card.service || card.job || "").trim();
+      job.textContent = service || "Вид работ не указан";
+      job.classList.toggle("is-placeholder", !service);
+      status.textContent = `${label}. Фото ${index + 1} из ${total}.`;
+      if (prevBtn) prevBtn.disabled = total < 2;
+      if (nextBtn) nextBtn.disabled = total < 2;
+      img.alt = card.alt || label;
+      img.width = Number(card.width) || 1280;
+      img.height = Number(card.height) || 800;
+      if (fallback) fallback.hidden = true;
 
-      const syncScrollPos = () => {
-        scrollPos = row.scrollLeft;
-      };
-
-      const tick = (ts) => {
-        const half = track.scrollWidth / 2;
-        const active = half > 0 && sectionVisible && !paused && !grabbing && !reducedMotion();
-        if (!active) {
-          lastTs = 0;
-          syncScrollPos();
-          raf = requestAnimationFrame(tick);
+      const reveal = (src, broken) => {
+        if (my !== token) return;
+        if (broken) {
+          img.removeAttribute("src");
+          if (fallback) fallback.hidden = false;
+          setBusy(false);
           return;
         }
-        if (!lastTs) lastTs = ts;
-        const dt = Math.min(ts - lastTs, 50);
-        lastTs = ts;
-        scrollPos += dir * (half / WORKS_CYCLE_MS) * dt;
-        if (scrollPos >= half) scrollPos -= half;
-        else if (scrollPos < 0) scrollPos += half;
-        row.scrollLeft = scrollPos;
-        raf = requestAnimationFrame(tick);
+        if (img.getAttribute("src") !== src) img.src = src;
+        setBusy(false);
       };
-      raf = requestAnimationFrame(tick);
 
-      row.addEventListener("mouseenter", () => setPaused(true));
-      row.addEventListener("mouseleave", () => {
-        if (!grabbing) setPaused(false);
-      });
+      if (img.getAttribute("src") === full && img.complete && img.naturalWidth > 0) {
+        setBusy(false);
+      } else {
+        setBusy(true);
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.onload = () => reveal(full, false);
+        pre.onerror = () => {
+          if (my !== token) return;
+          if (thumb && thumb !== full) {
+            const small = new Image();
+            small.decoding = "async";
+            small.onload = () => reveal(thumb, false);
+            small.onerror = () => reveal("", true);
+            small.src = thumb;
+          } else {
+            reveal("", true);
+          }
+        };
+        pre.src = full;
+        if (pre.complete) {
+          if (pre.naturalWidth > 0) reveal(full, false);
+          else pre.onerror();
+        }
+      }
 
-      row.addEventListener("keydown", (event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        const step = 320;
-        row.scrollLeft += event.key === "ArrowLeft" ? -step : step;
-        wrapWorksScroll(row, track);
-        syncScrollPos();
+      const ahead = items[(index + 1) % total];
+      if (ahead && ahead.src && ahead.src !== full) {
+        const warm = new Image();
+        warm.decoding = "async";
+        warm.src = ahead.src;
+      }
+    };
+
+    const focusables = () => [...lightbox.querySelectorAll("button:not(:disabled)")];
+
+    const onKey = (event) => {
+      if (!open) return;
+      if (event.key === "Escape") {
         event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        show(index - 1);
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        show(index + 1);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const list = focusables();
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !lightbox.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !lightbox.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const setInert = (value) => {
+      const app = document.getElementById("app");
+      if (app && "inert" in app) app.inert = value;
+    };
+
+    const openAt = (nextIndex, opener) => {
+      if (!items.length) return;
+      lastFocus = opener || document.activeElement;
+      lightbox.hidden = false;
+      document.body.classList.add("works-lightbox-open");
+      setInert(true);
+      open = true;
+      show(nextIndex);
+      document.addEventListener("keydown", onKey);
+      closeBtn?.focus();
+    };
+
+    const close = () => {
+      if (!open) return;
+      open = false;
+      token += 1;
+      lightbox.hidden = true;
+      document.body.classList.remove("works-lightbox-open");
+      setInert(false);
+      setBusy(false);
+      document.removeEventListener("keydown", onKey);
+      if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    };
+
+    section.querySelectorAll(".work-card-img").forEach((image) => {
+      image.addEventListener("error", () => {
+        image.closest(".work-card")?.classList.add("is-broken");
       });
+    });
 
-      row.addEventListener("pointerdown", (event) => {
-        if (event.button !== 0) return;
-        grabbing = true;
-        drag = { id: event.pointerId, x: event.clientX, scroll: row.scrollLeft };
-        row.classList.add("is-grabbing");
-        row.setPointerCapture(event.pointerId);
-        setPaused(true);
-      });
+    section.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-work-index]");
+      if (!btn || !section.contains(btn)) return;
+      const nextIndex = Number(btn.getAttribute("data-work-index"));
+      if (!Number.isInteger(nextIndex) || !items[nextIndex]) return;
+      openAt(nextIndex, btn);
+    });
 
-      const endDrag = (event) => {
-        if (!drag || drag.id !== event.pointerId) return;
-        row.classList.remove("is-grabbing");
-        row.releasePointerCapture(event.pointerId);
-        drag = null;
-        grabbing = false;
-        if (!row.matches(":hover")) setPaused(false);
-      };
+    lightbox.addEventListener("click", (event) => {
+      if (event.target.closest("[data-works-close]")) {
+        close();
+        return;
+      }
+      if (event.target.closest("[data-works-prev]")) {
+        show(index - 1);
+        return;
+      }
+      if (event.target.closest("[data-works-next]")) {
+        show(index + 1);
+        return;
+      }
+      if (dialog && !dialog.contains(event.target)) close();
+    });
 
-      row.addEventListener("pointermove", (event) => {
-        if (!drag || drag.id !== event.pointerId) return;
-        row.scrollLeft = drag.scroll - (event.clientX - drag.x);
-        wrapWorksScroll(row, track);
-        syncScrollPos();
-      });
+    const trackSwipe = (event) => {
+      if (!open || event.button !== 0) return;
+      if (event.target.closest("button")) return;
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      lightbox.setPointerCapture?.(event.pointerId);
+    };
 
-      const endDragAndSync = (event) => {
-        endDrag(event);
-        syncScrollPos();
-      };
-
-      row.addEventListener("pointerup", endDragAndSync);
-      row.addEventListener("pointercancel", endDragAndSync);
+    lightbox.addEventListener("pointerdown", trackSwipe);
+    lightbox.addEventListener("pointerup", (event) => {
+      if (!swipe || swipe.id !== event.pointerId) return;
+      const dx = event.clientX - swipe.x;
+      const dy = event.clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+      show(dx < 0 ? index + 1 : index - 1);
+    });
+    lightbox.addEventListener("pointercancel", () => {
+      swipe = null;
     });
   }
 
