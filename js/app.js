@@ -131,7 +131,7 @@
   function isTouch() { return false; }
 
   function isSplit() {
-    return window.matchMedia("(min-width: 900px)").matches && !isTouch();
+    return window.matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)").matches;
   }
 
   function applyTheme() {
@@ -469,6 +469,14 @@
     return !!(svc.priceItem && priceMap.has(svc.priceItem));
   }
 
+  function svcIndexLabel(index) {
+    return String(index + 1).padStart(2, "0");
+  }
+
+  function svcPillButton(svc, selected) {
+    return `<button type="button" class="svc-pill" data-selected="${selected}" aria-pressed="${selected}" data-toggle-item="${esc(svc.priceItem)}">${selected ? icon("check", "size-4") : icon("plus", "size-4")}${selected ? "В заявке" : "В заявку"}</button>`;
+  }
+
   function renderServiceDesktop(svc, index) {
     const b = booking();
     const canBook = svcCanBook(svc);
@@ -476,23 +484,20 @@
     const open = state.serviceOpenDesktop === svc.key;
     const highlighted = state.serviceHover === index || open;
     return `<li class="svc-item svc-item--row" data-key="${esc(svc.key)}" data-active="${highlighted}" data-open="${open}">
-      <button type="button" class="svc-row" aria-expanded="${open}" data-toggle-service="${esc(svc.key)}">
-        <span class="svc-row-body">
+      <div class="svc-row-shell">
+        <button type="button" class="svc-row" aria-expanded="${open}" data-toggle-service="${esc(svc.key)}">
+          <span class="svc-idx" aria-hidden="true">${svcIndexLabel(index)}</span>
           <span class="svc-row-text">
-            <span class="svc-title display">${esc(svc.title)}</span>
+            <span class="svc-title-line">
+              <span class="svc-title display">${esc(svc.title)}</span>
+              ${svcPrice(svc.price)}
+            </span>
             <span class="svc-desc ${open ? "" : "svc-desc--clamp"}">${esc(svc.description)}</span>
           </span>
-          <span class="svc-row-side">
-            ${svcPrice(svc.price)}
-            ${
-              canBook
-                ? `<span class="svc-pill" data-selected="${selected}" aria-hidden="true">${selected ? icon("check", "size-4") : icon("plus", "size-4")}${selected ? "В заявке" : "В заявку"}</span>`
-                : ""
-            }
-            ${icon("chevron-down", "svc-chevron size-5")}
-          </span>
-        </span>
-      </button>
+          ${icon("chevron-down", "svc-chevron size-5")}
+        </button>
+        ${canBook ? svcPillButton(svc, selected) : ""}
+      </div>
       <div class="svc-acc-panel svc-row-panel" data-open="${open}">
         <div class="svc-acc-clip">
           <div class="svc-row-actions">
@@ -508,36 +513,41 @@
     </li>`;
   }
 
-  function renderServiceTouch(svc) {
+  function renderServiceTouch(svc, index) {
     const b = booking();
     const canBook = svcCanBook(svc);
     const selected = canBook && b.isSelected(svc.priceItem);
     const open = state.serviceOpenTouch === svc.key;
+    const bookBtn = canBook
+      ? btn({
+          variant: selected ? "glass" : "primary",
+          className: "svc-acc-btn",
+          attrs: `aria-pressed="${selected}" data-toggle-item="${esc(svc.priceItem)}"`,
+          children: `${selected ? icon("check", "size-4") : icon("plus", "size-4")}${selected ? "В заявке — убрать" : "Добавить в заявку"}`,
+        })
+      : btn({
+          variant: "glass",
+          className: "svc-acc-btn",
+          href: "#request",
+          children: "Смотреть цены",
+        });
     return `<li class="svc-item" data-key="${esc(svc.key)}">
       <button type="button" class="svc-acc-head" data-open="${open}" aria-expanded="${open}" data-toggle-service="${esc(svc.key)}">
-        <span class="svc-title display">${esc(svc.title)}</span>
-        <span class="svc-acc-side">${svcPrice(svc.price)}${icon("chevron-down", "svc-chevron size-5")}</span>
+        <span class="svc-acc-main">
+          <span class="svc-idx" aria-hidden="true">${svcIndexLabel(index)}</span>
+          <span class="svc-title display">${esc(svc.title)}</span>
+        </span>
+        <span class="svc-acc-side">${selected ? `<span class="svc-mini">В заявке</span>` : ""}${svcPrice(svc.price)}${icon("chevron-down", "svc-chevron size-5")}</span>
       </button>
       <div class="svc-acc-panel" data-open="${open}">
         <div class="svc-acc-clip">
           <div class="svc-acc-body">
-            ${picture({ ...svc.image, decorative: true, className: "svc-acc-photo" })}
+            ${picture({ ...svc.image, eager: open, className: "svc-acc-photo" })}
             <p class="svc-desc">${esc(svc.description)}</p>
-            ${
-              canBook
-                ? btn({
-                    variant: selected ? "glass" : "primary",
-                    className: "svc-acc-btn",
-                    attrs: `aria-pressed="${selected}" data-toggle-item="${esc(svc.priceItem)}"`,
-                    children: `${selected ? icon("check", "size-4") : icon("plus", "size-4")}${selected ? "В заявке — убрать" : "Добавить в заявку"}`,
-                  })
-                : btn({
-                    variant: "glass",
-                    className: "svc-acc-btn",
-                    href: "#request",
-                    children: "Смотреть цены",
-                  })
-            }
+            <div class="svc-acc-actions">
+              ${bookBtn}
+              ${canBook ? `<a class="svc-acc-prices" href="#request">Смотреть цены</a>` : ""}
+            </div>
           </div>
         </div>
       </div>
@@ -558,24 +568,36 @@
       : `<p class="text-sm text-chrome">${esc(split ? site.sections.services.hintDesktop : site.sections.services.hintTouch)}</p>${btn({ variant: "glass", href: "#request", children: "Смотреть цены" })}`;
   }
 
+  function serviceComparePair(svc) {
+    const own = svc?.compare;
+    if (own?.before?.src && own?.after?.src) {
+      return { key: svc.key, title: svc.title, fit: "contain", before: own.before, after: own.after };
+    }
+    const placeholder = site.beforeAfter && site.beforeAfter[0];
+    if (!placeholder?.before?.src || !placeholder?.after?.src) return null;
+    return { key: placeholder.key, title: placeholder.title, fit: "cover", before: placeholder.before, after: placeholder.after };
+  }
+
+  function renderServiceCompare() {
+    const active = site.services[activeServiceIndex()] || site.services[0];
+    const pair = serviceComparePair(active);
+    if (!pair) return "";
+    const fit = pair.fit === "contain" ? " svc-frame--contain" : "";
+    return `<div class="svc-frame svc-frame--compare${fit}" id="svc-frame" data-svc-pair="${esc(pair.key)}">
+      ${renderBaCompare(pair, { cardClass: "ba-card svc-ba-card", eager: true })}
+      <div class="svc-caption glass">
+        <span class="svc-caption-title display">${esc(active.title)}</span>
+        ${active.price ? `<span class="svc-caption-price">${esc(active.price)}</span>` : ""}
+      </div>
+    </div>`;
+  }
+
   function renderServices() {
     const split = isSplit();
-    const active = site.services[activeServiceIndex()] || site.services[0];
     const list = split
       ? site.services.map((s, i) => renderServiceDesktop(s, i)).join("")
-      : site.services.map((s) => renderServiceTouch(s)).join("");
+      : site.services.map((s, i) => renderServiceTouch(s, i)).join("");
     const foot = servicesFootHtml();
-    const comparePair = site.beforeAfter[0];
-    const frame =
-      split && comparePair
-        ? `<div class="svc-frame svc-frame--compare">
-            ${renderBaCompare(comparePair, { cardClass: "ba-card svc-ba-card", eager: true })}
-            <div class="svc-caption glass">
-              <span class="svc-caption-title display">${esc(active.title)}</span>
-              ${active.price ? `<span class="svc-caption-price">${esc(active.price)}</span>` : ""}
-            </div>
-          </div>`
-        : "";
     return `<section id="services" aria-labelledby="services-title" class="section isolate">
       ${backdrop("box-corridor", 0.7)}
       <div class="container-x">
@@ -585,7 +607,7 @@
             <ul class="svc-list" id="svc-list">${list}</ul>
             <div class="svc-foot" id="svc-foot">${foot}</div>
           </div>
-          ${frame}
+          ${split ? renderServiceCompare() : ""}
         </div>
       </div>
     </section>`;
@@ -595,21 +617,21 @@
     return Math.min(100, Math.max(0, v));
   }
 
-  function renderBaCompare(pair, { cardClass = "ba-card", eager = false } = {}) {
+  function renderBaCompare(pair, { cardClass = "ba-card", eager = false, start } = {}) {
     const touch = isTouch();
-    const start = touch ? 50 : 0;
+    const pos = Number.isFinite(start) ? clampPos(start) : touch ? 50 : 0;
     const load = eager
       ? 'loading="eager" fetchpriority="high" decoding="sync"'
       : 'loading="lazy" decoding="async"';
     return `<figure class="${cardClass}" data-ba="${esc(pair.key)}">
-      <div class="ba-frame" data-touch="${touch}" style="aspect-ratio: ${pair.before.width} / ${pair.before.height}; --pos:${start}%">
+      <div class="ba-frame" data-touch="${touch}" data-ba-start="${pos}" style="aspect-ratio: ${pair.before.width} / ${pair.before.height}; --pos:${pos}%">
         <img src="${esc(pair.before.src)}" alt="${esc(pair.before.alt)}" width="${pair.before.width}" height="${pair.before.height}" ${load} draggable="false" class="ba-img">
         <img src="${esc(pair.after.src)}" alt="${esc(pair.after.alt)}" width="${pair.after.width}" height="${pair.after.height}" ${load} draggable="false" class="ba-img ba-after">
         <span class="ba-tag ba-tag-after" aria-hidden="true">После</span>
         <span class="ba-tag ba-tag-before" aria-hidden="true">До</span>
         <div class="ba-line" aria-hidden="true"></div>
         ${touch ? `<span class="ba-hint" aria-hidden="true">${icon("chevrons-left-right", "size-3.5")} Тяните</span>` : ""}
-        <div class="ba-handle" role="slider" tabindex="0" aria-label="Сравнение до и после: ${esc(pair.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${start}" aria-valuetext="После: ${start}%" data-ba-handle="${esc(pair.key)}">${icon("chevrons-left-right", "size-4")}</div>
+        <div class="ba-handle" role="slider" tabindex="0" aria-label="Сравнение до и после: ${esc(pair.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pos}" aria-valuetext="После: ${pos}%" data-ba-handle="${esc(pair.key)}">${icon("chevrons-left-right", "size-4")}</div>
       </div>
     </figure>`;
   }
@@ -1034,6 +1056,7 @@
       const pill = li.querySelector(".svc-pill");
       if (pill) {
         pill.setAttribute("data-selected", String(selected));
+        pill.setAttribute("aria-pressed", String(selected));
         pill.innerHTML = `${selected ? icon("check", "size-4") : icon("plus", "size-4")}${selected ? "В заявке" : "В заявку"}`;
       }
       const act = li.querySelector(".svc-act--main[data-toggle-item]");
@@ -1042,6 +1065,77 @@
         act.innerHTML = `${selected ? icon("check", "size-4") : icon("plus", "size-4")}${selected ? "В заявке — убрать" : "Добавить в заявку"}`;
       }
     });
+  }
+
+  function syncServiceTouchStates() {
+    const list = document.getElementById("svc-list");
+    if (!list) return;
+    const b = booking();
+    list.querySelectorAll(".svc-item:not(.svc-item--row)").forEach((li) => {
+      const key = li.getAttribute("data-key");
+      const svc = site.services.find((s) => s.key === key);
+      if (!svc) return;
+      const open = state.serviceOpenTouch === svc.key;
+      const head = li.querySelector(".svc-acc-head");
+      if (head) {
+        head.setAttribute("data-open", String(open));
+        head.setAttribute("aria-expanded", String(open));
+      }
+      const panel = li.querySelector(".svc-acc-panel");
+      if (panel) panel.setAttribute("data-open", String(open));
+      const canBook = svcCanBook(svc);
+      if (!canBook) return;
+      const selected = b.isSelected(svc.priceItem);
+      const act = li.querySelector(".svc-acc-btn[data-toggle-item]");
+      if (act) {
+        act.setAttribute("aria-pressed", String(selected));
+        act.classList.toggle("btn-primary", !selected);
+        act.classList.toggle("btn-glass", selected);
+        const label = act.querySelector("span") || act;
+        label.innerHTML = `${selected ? icon("check", "size-4") : icon("plus", "size-4")}${selected ? "В заявке — убрать" : "Добавить в заявку"}`;
+      }
+      const side = head?.querySelector(".svc-acc-side");
+      const mini = side?.querySelector(".svc-mini");
+      if (selected && side && !mini) {
+        const badge = document.createElement("span");
+        badge.className = "svc-mini";
+        badge.textContent = "В заявке";
+        side.prepend(badge);
+      } else if (!selected && mini) {
+        mini.remove();
+      }
+    });
+  }
+
+  function paintCompareImage(img, photo) {
+    if (!img || !photo?.src) return;
+    img.loading = "eager";
+    img.decoding = "sync";
+    if (photo.width) img.width = photo.width;
+    if (photo.height) img.height = photo.height;
+    if (img.getAttribute("src") !== photo.src) img.src = photo.src;
+    img.alt = photo.alt || "";
+  }
+
+  function syncServicesCompare() {
+    const frame = document.querySelector("#services .svc-frame--compare");
+    if (!frame) return;
+    const active = site.services[activeServiceIndex()] || site.services[0];
+    const pair = serviceComparePair(active);
+    if (!pair) return;
+    frame.classList.toggle("svc-frame--contain", pair.fit === "contain");
+    frame.setAttribute("data-svc-pair", pair.key);
+    const before = frame.querySelector(".ba-img:not(.ba-after)");
+    const after = frame.querySelector(".ba-img.ba-after");
+    paintCompareImage(before, pair.before);
+    paintCompareImage(after, pair.after);
+    const handle = frame.querySelector("[data-ba-handle]");
+    if (handle) {
+      handle.setAttribute("aria-label", `Сравнение до и после: ${pair.title}`);
+      handle.setAttribute("data-ba-handle", pair.key);
+    }
+    const fig = frame.querySelector("[data-ba]");
+    if (fig) fig.setAttribute("data-ba", pair.key);
   }
 
   function syncServicesCaption() {
@@ -1069,12 +1163,22 @@
   }
 
   function canPatchServicesChrome() {
-    return isSplit() && site.beforeAfter[0] && document.querySelector("#services .svc-frame--compare");
+    const root = document.getElementById("services");
+    if (!root) return false;
+    const split = isSplit();
+    const renderedSplit = !!root.querySelector(".svc-layout--split");
+    if (split !== renderedSplit) return false;
+    return split ? !!root.querySelector(".svc-frame--compare .ba-img") : !!root.querySelector(".svc-acc-head");
   }
 
   function patchServicesChrome() {
-    syncServiceRowStates();
-    syncServicesCaption();
+    if (isSplit()) {
+      syncServiceRowStates();
+      syncServicesCompare();
+      syncServicesCaption();
+    } else {
+      syncServiceTouchStates();
+    }
     syncServicesFoot();
   }
 
@@ -1323,6 +1427,28 @@
   function bindServices() {
     const list = document.getElementById("svc-list");
     if (!list) return;
+    const urls = new Set();
+    const placeholder = site.beforeAfter && site.beforeAfter[0];
+    if (placeholder?.before?.src) urls.add(placeholder.before.src);
+    if (placeholder?.after?.src) urls.add(placeholder.after.src);
+    site.services.forEach((svc) => {
+      if (svc.image?.src) urls.add(svc.image.src);
+      if (svc.compare?.before?.src) urls.add(svc.compare.before.src);
+      if (svc.compare?.after?.src) urls.add(svc.compare.after.src);
+    });
+    urls.forEach((src) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+    });
+    document.querySelectorAll("#services .ba-img").forEach((img) => {
+      img.addEventListener("error", () => {
+        if (!placeholder) return;
+        const fallback = img.classList.contains("ba-after") ? placeholder.after?.src : placeholder.before?.src;
+        if (!fallback || img.getAttribute("src") === fallback) return;
+        img.src = fallback;
+      });
+    });
     list.querySelectorAll(".svc-item--row").forEach((li, index) => {
       li.addEventListener("mouseenter", () => {
         state.serviceHover = index;
@@ -1492,7 +1618,9 @@
       const handle = card.querySelector("[data-ba-handle]");
       const hint = card.querySelector(".ba-hint");
       const touch = isTouch();
-      let target = touch ? 50 : 0;
+      const rawStart = frame?.getAttribute("data-ba-start");
+      const parsedStart = rawStart == null || rawStart === "" ? NaN : Number(rawStart);
+      let target = Number.isFinite(parsedStart) ? clampPos(parsedStart) : touch ? 50 : 0;
       let current = target;
       let raf = 0;
       let pointer = null;
