@@ -208,72 +208,23 @@
     </div>`;
   }
 
-  function worksItems() {
-    return [...(site.worksRow1 || []), ...(site.worksRow2 || [])].filter((card) => card && card.src);
-  }
-
-  function workLabel(card) {
-    const badge = String(card.badge || "").trim();
-    return badge || "Работа студии";
-  }
-
-  function workCard(card, index) {
-    const label = workLabel(card);
-    const thumb = card.srcSmall || card.src;
-    return `<li class="works-grid__item">
-      <button type="button" class="work-card" data-work-index="${index}" aria-haspopup="dialog" aria-label="Открыть фото: ${esc(label)}">
-        <img class="work-card-img" src="${esc(thumb)}" alt="" width="${Number(card.width) || 800}" height="${Number(card.height) || 800}" loading="lazy" decoding="async" draggable="false">
-        <span class="work-card__shade" aria-hidden="true"></span>
-        <span class="work-badge">${esc(label)}</span>
-        <span class="work-card__open" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3 14 10"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>
-        </span>
-      </button>
+  function workCard(card, decorative) {
+    return `<li ${decorative ? 'aria-hidden="true"' : ""} class="shrink-0 pr-4 md:pr-6">
+      <article class="work-card group relative aspect-[16/10] w-[clamp(280px,30vw,460px)] overflow-hidden rounded-2xl border border-white/[0.08] bg-graphite">
+        ${picture({ src: card.src, srcSmall: card.srcSmall, alt: card.alt, width: card.width, height: card.height, className: "block h-full w-full", imgClass: "work-card-img transition-transform duration-700 ease-out", decorative })}
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/65"></div>
+        <span class="work-badge glass absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors duration-300 md:text-[13px]">${esc(card.badge)}</span>
+      </article>
     </li>`;
   }
 
-  function worksLightbox() {
-    return `<div id="works-lightbox" class="works-lightbox" hidden>
-      <div class="works-lightbox__dialog" role="dialog" aria-modal="true" aria-labelledby="works-lightbox-title">
-        <div class="works-lightbox__stage">
-          <button type="button" class="works-lightbox__nav works-lightbox__nav--prev" data-works-prev aria-label="Предыдущее фото">${icon("chevron-left", "size-5")}</button>
-          <figure class="works-lightbox__figure">
-            <img class="works-lightbox__img" alt="" width="1280" height="800" decoding="async" draggable="false">
-            <button type="button" class="works-lightbox__close" data-works-close aria-label="Закрыть просмотр">${icon("x", "size-5")}</button>
-            <p class="works-lightbox__loading" hidden>Загрузка фото…</p>
-            <p class="works-lightbox__fallback" hidden>Не удалось открыть фото.</p>
-          </figure>
-          <button type="button" class="works-lightbox__nav works-lightbox__nav--next" data-works-next aria-label="Следующее фото">${icon("chevron-right", "size-5")}</button>
-        </div>
-        <div class="works-lightbox__caption">
-          <p id="works-lightbox-title" class="works-lightbox__title"></p>
-          <p class="works-lightbox__count"></p>
-          <p class="works-lightbox__job"></p>
-        </div>
-        <p class="works-lightbox__hint">Стрелки листают фото, Esc закрывает</p>
-        <p id="works-lightbox-status" class="sr-only" aria-live="polite"></p>
-      </div>
+  function worksRow(cards, direction, label) {
+    const motion = !reducedMotion();
+    const list = cards.map((c) => workCard(c, false)).join("");
+    const dup = motion ? cards.map((c) => workCard(c, true)).join("") : "";
+    return `<div class="works-row works-marquee" data-works-dir="${direction === "backward" ? "backward" : "forward"}" aria-label="${esc(label)}" tabindex="0">
+      <ul class="works-marquee-track m-0 flex list-none p-0 w-max">${list}${dup}</ul>
     </div>`;
-  }
-
-  function renderWorks() {
-    const cards = worksItems();
-    const meta = site.sections.works || {};
-    const note =
-      meta.note ||
-      "Пары «до и после» для этих фото не размечены — в галерее только готовые снимки. Вид работ на карточках не указан.";
-    const gallery = cards.length
-      ? `<ul class="works-grid">${cards.map((card, index) => workCard(card, index)).join("")}</ul>`
-      : `<p class="works-empty" role="status">Фото работ пока не добавлены.</p>`;
-    const count = cards.length ? `<span class="works-note__count">${cards.length} фото</span>` : "";
-    return `<section id="works" aria-labelledby="works-title" class="section pt-[clamp(56px,7vw,96px)]">
-      <div class="container-x">
-        ${heading({ eyebrow: meta.eyebrow, title: meta.title, lead: meta.lead, id: "works-title" })}
-        <p class="works-note">${count}${esc(note)}</p>
-        ${gallery}
-      </div>
-      ${worksLightbox()}
-    </section>`;
   }
 
   function heroCSSVars() {
@@ -1081,7 +1032,17 @@
     app.innerHTML = `${renderHeader()}
       <main class="min-h-screen bg-obsidian text-ink">
         ${renderHero()}
-        ${renderWorks()}
+        ${
+          site.worksRow1.length
+            ? `<section id="works" aria-labelledby="works-title" class="section overflow-hidden pt-[clamp(56px,7vw,96px)]">
+                <div class="container-x">${heading({ ...site.sections.works, id: "works-title" })}</div>
+                <div class="mt-10 flex flex-col gap-4 md:mt-12 md:gap-6">
+                  ${worksRow(site.worksRow1, "forward", "Работы, первый ряд")}
+                  ${worksRow(site.worksRow2, "backward", "Работы, второй ряд")}
+                </div>
+              </section>`
+            : ""
+        }
         ${textStrip(site.strips.services, "amber")}
         ${site.services.length ? renderServices() : ""}
         ${textStrip(site.strips.brand)}
@@ -1470,219 +1431,116 @@
     });
   }
 
+  function wrapWorksScroll(row, track) {
+    const half = track.scrollWidth / 2;
+    if (half <= 0) return;
+    if (row.scrollLeft >= half) row.scrollLeft -= half;
+    else if (row.scrollLeft < 0) row.scrollLeft += half;
+  }
+
   function bindWorks() {
-    const section = document.getElementById("works");
-    const lightbox = document.getElementById("works-lightbox");
-    if (!section || !lightbox) return;
+    const rows = document.querySelectorAll(".works-marquee");
+    if (!rows.length) return;
 
-    const items = worksItems();
-    if (lightbox.parentElement !== document.body) document.body.appendChild(lightbox);
+    const worksSection = document.getElementById("works");
+    let sectionVisible = true;
+    if (worksSection) {
+      const io = new IntersectionObserver(([entry]) => {
+        sectionVisible = entry.isIntersecting;
+      }, { threshold: 0 });
+      io.observe(worksSection);
+    }
 
-    const dialog = lightbox.querySelector(".works-lightbox__dialog");
-    const stage = lightbox.querySelector(".works-lightbox__stage");
-    const img = lightbox.querySelector(".works-lightbox__img");
-    const title = lightbox.querySelector("#works-lightbox-title");
-    const count = lightbox.querySelector(".works-lightbox__count");
-    const job = lightbox.querySelector(".works-lightbox__job");
-    const status = lightbox.querySelector("#works-lightbox-status");
-    const loading = lightbox.querySelector(".works-lightbox__loading");
-    const fallback = lightbox.querySelector(".works-lightbox__fallback");
-    const closeBtn = lightbox.querySelector("[data-works-close]");
-    const prevBtn = lightbox.querySelector("[data-works-prev]");
-    const nextBtn = lightbox.querySelector("[data-works-next]");
+    const WORKS_CYCLE_MS = 18000;
 
-    let index = 0;
-    let token = 0;
-    let open = false;
-    let lastFocus = null;
-    let swipe = null;
+    rows.forEach((row) => {
+      const track = row.querySelector(".works-marquee-track");
+      if (!track) return;
 
-    const setBusy = (busy) => {
-      stage.classList.toggle("is-loading", busy);
-      if (loading) loading.hidden = !busy;
-      lightbox.setAttribute("aria-busy", busy ? "true" : "false");
-    };
+      const dir = row.getAttribute("data-works-dir") === "backward" ? -1 : 1;
+      if (dir < 0 && track.scrollWidth > 0) row.scrollLeft = track.scrollWidth / 2;
 
-    const show = (nextIndex) => {
-      const total = items.length;
-      if (!total) return;
-      index = (nextIndex + total) % total;
-      const card = items[index];
-      const label = workLabel(card);
-      const my = ++token;
-      const full = card.src;
-      const thumb = card.srcSmall || full;
+      let paused = false;
+      let grabbing = false;
+      let drag = null;
+      let scrollPos = row.scrollLeft;
+      let lastTs = 0;
+      let raf = 0;
 
-      title.textContent = label;
-      count.textContent = `${index + 1} из ${total}`;
-      const service = String(card.service || card.job || "").trim();
-      job.textContent = service || "Вид работ не указан";
-      job.classList.toggle("is-placeholder", !service);
-      status.textContent = `${label}. Фото ${index + 1} из ${total}.`;
-      if (prevBtn) prevBtn.disabled = total < 2;
-      if (nextBtn) nextBtn.disabled = total < 2;
-      img.alt = card.alt || label;
-      img.width = Number(card.width) || 1280;
-      img.height = Number(card.height) || 800;
-      if (fallback) fallback.hidden = true;
-
-      const reveal = (src, broken) => {
-        if (my !== token) return;
-        if (broken) {
-          img.removeAttribute("src");
-          if (fallback) fallback.hidden = false;
-          setBusy(false);
-          return;
-        }
-        if (img.getAttribute("src") !== src) img.src = src;
-        setBusy(false);
+      const setPaused = (value) => {
+        paused = value;
       };
 
-      if (img.getAttribute("src") === full && img.complete && img.naturalWidth > 0) {
-        setBusy(false);
-      } else {
-        setBusy(true);
-        const pre = new Image();
-        pre.decoding = "async";
-        pre.onload = () => reveal(full, false);
-        pre.onerror = () => {
-          if (my !== token) return;
-          if (thumb && thumb !== full) {
-            const small = new Image();
-            small.decoding = "async";
-            small.onload = () => reveal(thumb, false);
-            small.onerror = () => reveal("", true);
-            small.src = thumb;
-          } else {
-            reveal("", true);
-          }
-        };
-        pre.src = full;
-        if (pre.complete) {
-          if (pre.naturalWidth > 0) reveal(full, false);
-          else pre.onerror();
+      const syncScrollPos = () => {
+        scrollPos = row.scrollLeft;
+      };
+
+      const tick = (ts) => {
+        const half = track.scrollWidth / 2;
+        const active = half > 0 && sectionVisible && !paused && !grabbing && !reducedMotion();
+        if (!active) {
+          lastTs = 0;
+          syncScrollPos();
+          raf = requestAnimationFrame(tick);
+          return;
         }
-      }
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(ts - lastTs, 50);
+        lastTs = ts;
+        scrollPos += dir * (half / WORKS_CYCLE_MS) * dt;
+        if (scrollPos >= half) scrollPos -= half;
+        else if (scrollPos < 0) scrollPos += half;
+        row.scrollLeft = scrollPos;
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
 
-      const ahead = items[(index + 1) % total];
-      if (ahead && ahead.src && ahead.src !== full) {
-        const warm = new Image();
-        warm.decoding = "async";
-        warm.src = ahead.src;
-      }
-    };
-
-    const focusables = () => [...lightbox.querySelectorAll("button:not(:disabled)")];
-
-    const onKey = (event) => {
-      if (!open) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        close();
-        return;
-      }
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        show(index - 1);
-        return;
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        show(index + 1);
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const list = focusables();
-      if (!list.length) return;
-      const first = list[0];
-      const last = list[list.length - 1];
-      const active = document.activeElement;
-      if (event.shiftKey && (active === first || !lightbox.contains(active))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (active === last || !lightbox.contains(active))) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    const setInert = (value) => {
-      const app = document.getElementById("app");
-      if (app && "inert" in app) app.inert = value;
-    };
-
-    const openAt = (nextIndex, opener) => {
-      if (!items.length) return;
-      lastFocus = opener || document.activeElement;
-      lightbox.hidden = false;
-      document.body.classList.add("works-lightbox-open");
-      setInert(true);
-      open = true;
-      show(nextIndex);
-      document.addEventListener("keydown", onKey);
-      closeBtn?.focus();
-    };
-
-    const close = () => {
-      if (!open) return;
-      open = false;
-      token += 1;
-      lightbox.hidden = true;
-      document.body.classList.remove("works-lightbox-open");
-      setInert(false);
-      setBusy(false);
-      document.removeEventListener("keydown", onKey);
-      if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
-    };
-
-    section.querySelectorAll(".work-card-img").forEach((image) => {
-      image.addEventListener("error", () => {
-        image.closest(".work-card")?.classList.add("is-broken");
+      row.addEventListener("mouseenter", () => setPaused(true));
+      row.addEventListener("mouseleave", () => {
+        if (!grabbing) setPaused(false);
       });
-    });
 
-    section.addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-work-index]");
-      if (!btn || !section.contains(btn)) return;
-      const nextIndex = Number(btn.getAttribute("data-work-index"));
-      if (!Number.isInteger(nextIndex) || !items[nextIndex]) return;
-      openAt(nextIndex, btn);
-    });
+      row.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const step = 320;
+        row.scrollLeft += event.key === "ArrowLeft" ? -step : step;
+        wrapWorksScroll(row, track);
+        syncScrollPos();
+        event.preventDefault();
+      });
 
-    lightbox.addEventListener("click", (event) => {
-      if (event.target.closest("[data-works-close]")) {
-        close();
-        return;
-      }
-      if (event.target.closest("[data-works-prev]")) {
-        show(index - 1);
-        return;
-      }
-      if (event.target.closest("[data-works-next]")) {
-        show(index + 1);
-        return;
-      }
-      if (dialog && !dialog.contains(event.target)) close();
-    });
+      row.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        grabbing = true;
+        drag = { id: event.pointerId, x: event.clientX, scroll: row.scrollLeft };
+        row.classList.add("is-grabbing");
+        row.setPointerCapture(event.pointerId);
+        setPaused(true);
+      });
 
-    const trackSwipe = (event) => {
-      if (!open || event.button !== 0) return;
-      if (event.target.closest("button")) return;
-      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
-      lightbox.setPointerCapture?.(event.pointerId);
-    };
+      const endDrag = (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        row.classList.remove("is-grabbing");
+        row.releasePointerCapture(event.pointerId);
+        drag = null;
+        grabbing = false;
+        if (!row.matches(":hover")) setPaused(false);
+      };
 
-    lightbox.addEventListener("pointerdown", trackSwipe);
-    lightbox.addEventListener("pointerup", (event) => {
-      if (!swipe || swipe.id !== event.pointerId) return;
-      const dx = event.clientX - swipe.x;
-      const dy = event.clientY - swipe.y;
-      swipe = null;
-      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
-      show(dx < 0 ? index + 1 : index - 1);
-    });
-    lightbox.addEventListener("pointercancel", () => {
-      swipe = null;
+      row.addEventListener("pointermove", (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        row.scrollLeft = drag.scroll - (event.clientX - drag.x);
+        wrapWorksScroll(row, track);
+        syncScrollPos();
+      });
+
+      const endDragAndSync = (event) => {
+        endDrag(event);
+        syncScrollPos();
+      };
+
+      row.addEventListener("pointerup", endDragAndSync);
+      row.addEventListener("pointercancel", endDragAndSync);
     });
   }
 
