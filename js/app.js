@@ -1225,7 +1225,9 @@
 
   function goToForm() {
     const el = document.getElementById("lead-name") || document.getElementById("lead-form-wrap");
-    el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerScrollInset() - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
     window.setTimeout(() => document.getElementById("lead-name")?.focus({ preventScroll: true }), 600);
   }
 
