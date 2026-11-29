@@ -322,25 +322,86 @@
     return value.toFixed(decimals);
   }
 
+  function aboutPlaceholder(value) {
+    return `<span class="about-placeholder">${esc(value)}</span>`;
+  }
+
+  function aboutMapLocked() {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const noHover = window.matchMedia("(hover: none)").matches;
+    return coarse && noHover && !state.mapUnlocked;
+  }
+
   function renderAboutStatCards() {
     return site.stats
       .map((stat) => {
         const suffix = stat.suffix ?? "";
         const parts = suffix.split("★");
-        return `<li class="about-stat about-stat--compact about-stat--bar glass rounded-full px-4 py-2.5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-amber/40 hover:shadow-[0_8px_28px_-12px_rgba(229,184,105,0.35)] sm:px-4 sm:py-3">
-          <div class="about-stat-bar flex w-full min-w-0 items-center justify-between gap-2">
-            <p class="display shrink-0 text-[clamp(17px,2vw,22px)] font-semibold leading-none text-ink">
-              <span class="sr-only">${formatStat(stat.value, stat.decimals ?? 0)}${suffix}</span>
-              <span aria-hidden="true"><span data-stat="${esc(stat.key)}" data-value="${stat.value}" data-decimals="${stat.decimals ?? 0}">${formatStat(0, stat.decimals ?? 0)}</span>${esc(parts[0])}${
-          parts[1] !== undefined ? `<span class="text-amber">★${esc(parts[1])}</span>` : ""
-        }</span>
-            </p>
-            <p class="min-w-0 text-right text-[10px] font-semibold leading-snug text-chrome sm:text-[11px]">${esc(stat.label)}</p>
-          </div>
+        const star =
+          parts[1] !== undefined ? `<span class="about-stat-star" aria-hidden="true">★${esc(parts[1])}</span>` : "";
+        return `<li class="about-stat">
+          <p class="about-stat-value display">
+            <span class="sr-only">${formatStat(stat.value, stat.decimals ?? 0)}${suffix}</span>
+            <span aria-hidden="true"><span data-stat="${esc(stat.key)}" data-value="${stat.value}" data-decimals="${stat.decimals ?? 0}">${formatStat(0, stat.decimals ?? 0)}</span>${esc(parts[0])}${star}</span>
+          </p>
+          <p class="about-stat-label">${esc(stat.label)}</p>
           <p class="sr-only">${esc(stat.description)}</p>
         </li>`;
       })
       .join("");
+  }
+
+  function renderAboutIntro() {
+    const about = site.about || {};
+    const legalName = (site.legal && site.legal.legalName) || "";
+    const legalLine = legalName.trim()
+      ? `<p class="about-legal">${legalName.includes("[") ? aboutPlaceholder(legalName) : esc(legalName)}</p>`
+      : "";
+    return `<div class="about-intro-copy">
+      <p class="eyebrow mb-4">О нас</p>
+      <h2 id="about-title" class="display text-[clamp(24px,3.6vw,46px)] font-semibold text-ink">${esc(about.brandTitle)}</h2>
+      <h3 class="about-kicker">${esc(about.whoTitle || "Кто мы")}</h3>
+      <p class="about-lead">${esc(about.text)}</p>
+      ${legalLine}
+    </div>`;
+  }
+
+  function renderAboutApproach() {
+    const about = site.about || {};
+    const items = about.approach || [];
+    if (!items.length) return "";
+    const list = items
+      .map(
+        (item) => `<li class="about-approach-item">
+          <span class="about-approach-icon" aria-hidden="true">${icon(item.icon || "check", "size-4")}</span>
+          <span class="about-approach-copy">
+            <span class="about-approach-title">${esc(item.title)}</span>
+            <span class="about-approach-text">${esc(item.text)}</span>
+          </span>
+        </li>`
+      )
+      .join("");
+    return `<div class="about-block">
+      <h3 class="about-kicker">${esc(about.approachTitle || "Подход")}</h3>
+      <ul class="about-approach">${list}</ul>
+    </div>`;
+  }
+
+  function renderAboutGaps() {
+    const about = site.about || {};
+    const gaps = (about.gaps || []).filter((item) => item && String(item.value || "").includes("["));
+    if (!gaps.length) return "";
+    const list = gaps
+      .map(
+        (item) =>
+          `<li><span class="about-gap-label">${esc(item.label)}</span> ${aboutPlaceholder(item.value)}</li>`
+      )
+      .join("");
+    return `<div class="about-gaps">
+      <p class="about-gaps-title">${esc(about.gapsTitle || "Пока не заполнено")}</p>
+      ${about.gapsLead ? `<p class="about-gaps-lead">${esc(about.gapsLead)}</p>` : ""}
+      <ul>${list}</ul>
+    </div>`;
   }
 
   function renderAboutMapBlock() {
@@ -352,69 +413,72 @@
     const maximTel = maximPhone.replace(/[^\d+]/g, "");
     const maximName = (c.maximName || "Максим").trim() || "Максим";
     const maximRow = maximPhone
-      ? `<p class="about-map-meta-line about-map-meta-maxim m-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span class="inline-flex items-center gap-2">
-            ${icon("phone", "size-5 shrink-0 text-amber")}
-            <span>${esc(maximName)}: <a href="tel:${esc(maximTel)}" class="underline-offset-4 hover:text-amber hover:underline">${esc(maximPhone)}</a></span>
-          </span>
-        </p>`
+      ? `<li class="about-contact about-contact--maxim">
+          ${icon("phone", "about-contact-icon")}
+          <span>${esc(maximName)}: <a href="tel:${esc(maximTel)}">${esc(maximPhone)}</a></span>
+        </li>`
       : "";
-    const overlay = isTouch() && !state.mapUnlocked
-      ? `<button type="button" data-unlock-map class="absolute inset-0 z-[1] flex items-end justify-center bg-transparent pb-5"><span class="glass rounded-full px-4 py-2 text-sm text-ink">Нажмите, чтобы двигать карту</span></button>`
+    const overlay = aboutMapLocked()
+      ? `<button type="button" data-unlock-map class="about-map-lock"><span class="glass rounded-full px-4 py-2 text-sm text-ink">Нажмите, чтобы двигать карту</span></button>`
       : "";
-    return `<div class="about-intro-aside flex min-w-0 flex-col gap-4 sm:gap-5">
-      <div class="map-frame about-map about-map--intro relative min-h-[240px] w-full min-w-0 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-graphite sm:min-h-[300px] lg:min-h-[320px]">
+    const vkBtn =
+      vk && vk.url
+        ? btn({
+            variant: "glass",
+            href: vk.url,
+            className: "about-map-btn",
+            attrs: 'target="_blank" rel="noopener noreferrer me"',
+            children: "Открыть в ВКонтакте",
+          })
+        : "";
+    return `<div class="about-intro-aside">
+      <div class="map-frame about-map about-map--intro relative w-full min-w-0 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-graphite">
         <iframe src="${esc(c.yandexWidgetUrl)}" title="${esc(site.brand.name)} на картах" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen class="absolute inset-0 h-full w-full border-0"></iframe>
         ${overlay}
         <div class="glass pointer-events-none absolute left-4 top-4 z-[2] flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink">
           <span class="size-2 rounded-full bg-amber" aria-hidden="true"></span>${esc(c.studioName)}
         </div>
       </div>
-      <div class="about-map-meta text-[14px] leading-relaxed text-ink sm:text-[15px]" aria-label="${esc(site.sections.location.title)}">
-        <p class="about-map-meta-addr m-0 flex items-start gap-3">
-          ${icon("map-pin", "mt-0.5 size-5 shrink-0 text-amber")}
+      <ul class="about-contacts" aria-label="${esc(site.sections.location.title)}">
+        <li class="about-contact">
+          ${icon("map-pin", "about-contact-icon")}
           <span>${esc(c.address)}</span>
-        </p>
-        <p class="about-map-meta-line m-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span class="inline-flex items-center gap-2">
-            ${icon("clock", "size-5 shrink-0 text-amber")}
-            <span>${esc(c.schedule)}${esc(c.scheduleNote)}</span>
-          </span>
-          <span class="inline-flex items-center gap-2">
-            ${icon("phone", "size-5 shrink-0 text-amber")}
-            <a href="tel:${esc(tel)}" class="underline-offset-4 hover:text-amber hover:underline">${esc(c.phone)}</a>
-          </span>
-        </p>
+        </li>
+        <li class="about-contact">
+          ${icon("clock", "about-contact-icon")}
+          <span>${esc(c.schedule)}${esc(c.scheduleNote)}</span>
+        </li>
+        <li class="about-contact">
+          ${icon("phone", "about-contact-icon")}
+          <a href="tel:${esc(tel)}">${esc(c.phone)}</a>
+        </li>
         ${maximRow}
-      </div>
-      <div class="about-map-actions flex flex-nowrap gap-2 sm:gap-2.5">
-        ${btn({ arrow: true, href: "#request", className: "about-map-btn", children: "Записаться" })}
-        ${btn({ variant: "glass", arrow: true, href: c.yandexOrgUrl, className: "about-map-btn", attrs: 'target="_blank" rel="noopener noreferrer"', children: mapLabel })}
-        ${
-          vk && vk.url
-            ? btn({
-                variant: "glass",
-                arrow: true,
-                href: vk.url,
-                className: "about-map-btn",
-                attrs: 'target="_blank" rel="noopener noreferrer me"',
-                children: "Открыть в ВКонтакте",
-              })
-            : ""
-        }
+      </ul>
+      <div class="about-map-actions">
+        ${btn({ arrow: true, href: "#request", className: "about-map-btn about-map-btn--book", children: "Записаться" })}
+        <div class="about-map-actions-secondary">
+          ${btn({ variant: "glass", href: c.yandexOrgUrl, className: "about-map-btn", attrs: 'target="_blank" rel="noopener noreferrer"', children: mapLabel })}
+          ${vkBtn}
+        </div>
       </div>
     </div>`;
   }
 
   function renderAboutStudioAside() {
+    const about = site.about || {};
     return `<aside id="about" class="faq-studio-aside min-w-0" aria-labelledby="about-title">
-      <div class="about-intro-copy min-w-0 max-w-xl lg:max-w-none">
-        <p class="eyebrow mb-4">О нас</p>
-        <h2 id="about-title" class="display text-[clamp(24px,3.6vw,46px)] font-semibold text-ink">${esc(site.about.brandTitle)}</h2>
-        <p class="mt-5 text-base leading-relaxed text-chrome md:mt-6 md:text-lg">${esc(site.about.text)}</p>
+      ${renderAboutIntro()}
+      ${renderAboutApproach()}
+      <div class="about-block">
+        <h3 class="about-kicker">${esc(about.advantagesTitle || "Преимущества")}</h3>
+        <ul id="about-stats" class="about-stats-grid">${renderAboutStatCards()}</ul>
+        ${about.advantagesNote ? `<p class="about-note">${esc(about.advantagesNote)}</p>` : ""}
       </div>
-      <ul id="about-stats" class="about-stats-grid m-0 grid w-full max-w-xl list-none grid-cols-2 gap-2.5 p-0 sm:gap-3 lg:max-w-none">${renderAboutStatCards()}</ul>
-      <div class="faq-studio-map-wrap min-w-0">${renderAboutMapBlock()}</div>
+      <div class="about-block faq-studio-map-wrap">
+        <h3 class="about-kicker">${esc(about.contactsTitle || "Контакты")}</h3>
+        ${renderAboutMapBlock()}
+      </div>
+      ${renderAboutGaps()}
     </aside>`;
   }
 
