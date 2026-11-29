@@ -392,11 +392,31 @@ html.ml-dock-on {
 
   .ml-dock-panel {
     position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: calc(84px + env(safe-area-inset-bottom) + var(--ml-dock-lift, 0px));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(80px + env(safe-area-inset-bottom) + var(--ml-dock-lift, 0px));
     width: auto;
-    max-height: min(68vh, 520px);
+    max-height: calc(100dvh - var(--header-offset, 7.25rem) - 100px - var(--ml-dock-lift, 0px));
+    overscroll-behavior: contain;
+  }
+
+  /* Мало места над кнопкой (альбомная ориентация): лист под шапкой, кнопка остаётся сверху. */
+  .ml-dock.ml-dock-cover .ml-dock-panel {
+    top: var(--ml-dock-top, calc(var(--header-offset, 7.25rem) + 8px));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-height: none;
+    padding-right: 84px;
+    padding-bottom: 16px;
+  }
+
+  .ml-dock.ml-dock-cover .ml-dock-rail {
+    z-index: 3;
+  }
+}
+
+@media (max-width: 1179px) {
+  html.ml-dock-on {
+    scroll-padding-bottom: calc(96px + var(--ml-dock-lift, 0px));
   }
 }
 

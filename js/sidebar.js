@@ -111,6 +111,17 @@
     toggle.setAttribute("aria-label", open ? "Закрыть контакты и разделы" : "Открыть контакты и разделы");
     dock.classList.toggle("is-open", open);
     if (toggleLabel) toggleLabel.textContent = open ? "Закрыть" : "Ещё";
+    syncReserve();
+  };
+
+  /* Открытая карточка на широком экране забирает место справа, а не ложится на текст. */
+  const syncReserve = () => {
+    if (!desktopMq.matches) {
+      root.style.removeProperty("--ml-dock-reserve");
+      return;
+    }
+    const open = panel && !panel.hidden;
+    root.style.setProperty("--ml-dock-reserve", open ? "384px" : "92px");
   };
 
   toggle?.addEventListener("click", () => setOpen(panel.hidden));
@@ -182,16 +193,44 @@
     root.style.setProperty("--ml-dock-lift", `${lift}px`);
   };
 
-  syncLift();
-  window.addEventListener("resize", syncLift, { passive: true });
-  window.addEventListener("scroll", () => requestAnimationFrame(syncLift), { passive: true });
+  /* Панель не выше шапки и не ниже круглой кнопки. Если места мало — на весь экран под шапкой. */
+  const syncPanelBounds = () => {
+    if (!panel || !toggle) return;
+    if (desktopMq.matches) {
+      dock.classList.remove("ml-dock-cover");
+      panel.style.maxHeight = "";
+      return;
+    }
+    const headerBottom = Math.ceil(document.getElementById("site-header")?.getBoundingClientRect().bottom || 0);
+    root.style.setProperty("--ml-dock-top", `${headerBottom + 8}px`);
+    const fabTop = toggle.getBoundingClientRect().top;
+    const space = Math.floor(fabTop - headerBottom - 18);
+    if (space < 140) {
+      dock.classList.add("ml-dock-cover");
+      panel.style.maxHeight = "";
+    } else {
+      dock.classList.remove("ml-dock-cover");
+      panel.style.maxHeight = `${space}px`;
+    }
+  };
+
+  const syncFrame = () => {
+    syncLift();
+    syncPanelBounds();
+    syncReserve();
+  };
+
+  syncFrame();
+  requestAnimationFrame(syncFrame);
+  window.addEventListener("resize", syncFrame, { passive: true });
+  window.addEventListener("scroll", () => requestAnimationFrame(syncFrame), { passive: true });
   const banner = document.getElementById("cookie-banner");
   if (banner && window.MutationObserver) {
-    const watch = new MutationObserver(syncLift);
+    const watch = new MutationObserver(syncFrame);
     watch.observe(banner, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
   }
   desktopMq.addEventListener("change", () => {
-    if (!panel || panel.hidden) return;
-    if (scrim) scrim.hidden = desktopMq.matches;
+    if (scrim && panel && !panel.hidden) scrim.hidden = desktopMq.matches;
+    syncFrame();
   });
 })();
