@@ -1,0 +1,465 @@
+/* Закреплённый сайдбар: быстрые контакты, запись, ВКонтакте, разделы.
+   Свои классы ml-dock-*. Шапка, секции и юридические стили не переписываются.
+   На широком экране справа остаётся колонка, чтобы панель не накрывала контент. */
+
+html.ml-dock-on {
+  --ml-dock-reserve: 0px;
+  --ml-dock-lift: 0px;
+}
+
+@media (min-width: 1180px) {
+  html.ml-dock-on {
+    --ml-dock-reserve: 92px;
+  }
+
+  html.ml-dock-on #site-header,
+  html.ml-dock-on #app > main,
+  html.ml-dock-on #app > .site-footer {
+    padding-right: var(--ml-dock-reserve);
+  }
+}
+
+.ml-dock {
+  position: fixed;
+  z-index: 45;
+  right: 10px;
+  top: calc(var(--header-offset, 7.25rem) + 8px);
+  bottom: calc(12px + env(safe-area-inset-bottom) + var(--ml-dock-lift, 0px));
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  pointer-events: none;
+  overflow-anchor: none;
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  color: #f5f5f7;
+}
+
+.ml-dock-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(4, 4, 6, 0.46);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ml-dock-scrim[hidden] {
+  display: none !important;
+}
+
+.ml-dock-panel,
+.ml-dock-rail {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.ml-dock-panel {
+  order: 1;
+}
+
+.ml-dock-rail {
+  order: 2;
+}
+
+.ml-dock-panel {
+  box-sizing: border-box;
+  width: min(280px, calc(100vw - 112px));
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px 16px 12px;
+  border-radius: 24px;
+  background: rgba(16, 17, 21, 0.96);
+  border: 1px solid rgba(229, 184, 105, 0.35);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.ml-dock-panel[hidden] {
+  display: none !important;
+}
+
+.ml-dock-panel:focus {
+  outline: none;
+}
+
+.ml-dock-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ml-dock-kicker {
+  margin: 0;
+  font-family: var(--font-display, Unbounded, ui-sans-serif, system-ui, sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-amber, #e5b869);
+}
+
+.ml-dock-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5f5f7;
+  cursor: pointer;
+}
+
+.ml-dock-close:hover,
+.ml-dock-close:focus-visible {
+  color: var(--color-amber, #e5b869);
+  border-color: rgba(229, 184, 105, 0.55);
+  outline: none;
+}
+
+.ml-dock-phone {
+  display: inline-block;
+  margin: 0;
+  color: #f5f5f7;
+  font-family: var(--font-display, Unbounded, ui-sans-serif, system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.ml-dock-phone:hover,
+.ml-dock-phone:focus-visible {
+  color: var(--color-amber, #e5b869);
+  outline: none;
+}
+
+.ml-dock-meta,
+.ml-dock-address {
+  margin: 6px 0 0;
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.ml-dock-address:hover,
+.ml-dock-address:focus-visible {
+  color: var(--color-amber, #e5b869);
+  outline: none;
+}
+
+.ml-dock-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ml-dock-cta,
+.ml-dock-vk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.ml-dock-cta {
+  background: var(--color-amber, #e5b869);
+  color: #1a1408;
+}
+
+.ml-dock-cta:hover,
+.ml-dock-cta:focus-visible {
+  background: var(--color-amber-light, #f3d9a4);
+  outline: none;
+}
+
+.ml-dock-vk {
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ml-dock-vk:hover,
+.ml-dock-vk:focus-visible {
+  color: var(--color-amber, #e5b869);
+  border-color: rgba(229, 184, 105, 0.5);
+  outline: none;
+}
+
+.ml-dock-nav {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ml-dock-nav-label {
+  margin: 0 0 6px;
+  color: #8a8a93;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ml-dock-nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ml-dock-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: #f5f5f7;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.ml-dock-nav-link:hover,
+.ml-dock-nav-link:focus-visible {
+  color: var(--color-amber, #e5b869);
+  background: color-mix(in srgb, var(--color-amber, #e5b869) 14%, transparent);
+  outline: none;
+}
+
+.ml-dock-nav-link.is-current {
+  color: var(--color-amber, #e5b869);
+}
+
+.ml-dock-rail {
+  box-sizing: border-box;
+  width: 72px;
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 26px;
+  background: rgba(7, 7, 9, 0.92);
+  border: 1px solid rgba(229, 184, 105, 0.4);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.ml-dock-link,
+.ml-dock-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 6px 2px;
+  border-radius: 18px;
+  border: 0;
+  background: transparent;
+  color: #f5f5f7;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ml-dock-link svg,
+.ml-dock-toggle svg,
+.ml-dock-close svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.ml-dock-icon-close {
+  display: none;
+}
+
+.ml-dock.is-open .ml-dock-icon-more {
+  display: none;
+}
+
+.ml-dock.is-open .ml-dock-icon-close {
+  display: block;
+}
+
+.ml-dock-link:hover,
+.ml-dock-link:focus-visible,
+.ml-dock-toggle:hover,
+.ml-dock-toggle:focus-visible {
+  color: var(--color-amber, #e5b869);
+  background: rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+
+.ml-dock-link--book {
+  background: var(--color-amber, #e5b869);
+  color: #1a1408;
+}
+
+.ml-dock-link--book:hover,
+.ml-dock-link--book:focus-visible {
+  background: var(--color-amber-light, #f3d9a4);
+  color: #1a1408;
+}
+
+.ml-dock.is-open .ml-dock-toggle {
+  color: var(--color-amber, #e5b869);
+}
+
+.ml-dock-link:focus-visible,
+.ml-dock-toggle:focus-visible,
+.ml-dock-close:focus-visible,
+.ml-dock-cta:focus-visible,
+.ml-dock-vk:focus-visible,
+.ml-dock-phone:focus-visible,
+.ml-dock-address:focus-visible,
+.ml-dock-nav-link:focus-visible {
+  outline: 1px solid var(--color-amber, #e5b869);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1179px) {
+  .ml-dock {
+    top: auto;
+    bottom: calc(14px + env(safe-area-inset-bottom) + var(--ml-dock-lift, 0px));
+    align-items: flex-end;
+  }
+
+  .ml-dock-rail {
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .ml-dock-link,
+  .ml-dock-toggle-label {
+    display: none;
+  }
+
+  .ml-dock-toggle {
+    width: 58px;
+    height: 58px;
+    min-height: 58px;
+    border-radius: 999px;
+    background: var(--color-amber, #e5b869);
+    color: #1a1408;
+    box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.85);
+  }
+
+  .ml-dock-toggle:hover,
+  .ml-dock-toggle:focus-visible,
+  .ml-dock.is-open .ml-dock-toggle {
+    background: var(--color-amber-light, #f3d9a4);
+    color: #1a1408;
+  }
+
+  .ml-dock-panel {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(80px + env(safe-area-inset-bottom) + var(--ml-dock-lift, 0px));
+    width: auto;
+    max-height: calc(100dvh - var(--header-offset, 7.25rem) - 100px - var(--ml-dock-lift, 0px));
+    overscroll-behavior: contain;
+  }
+
+  /* Мало места над кнопкой (альбомная ориентация): лист под шапкой, кнопка остаётся сверху. */
+  .ml-dock.ml-dock-cover .ml-dock-panel {
+    top: var(--ml-dock-top, calc(var(--header-offset, 7.25rem) + 8px));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-height: none;
+    padding-right: 84px;
+    padding-bottom: 16px;
+  }
+
+  .ml-dock.ml-dock-cover .ml-dock-rail {
+    z-index: 3;
+  }
+}
+
+@media (max-width: 1179px) {
+  html.ml-dock-on {
+    scroll-padding-bottom: calc(96px + var(--ml-dock-lift, 0px));
+  }
+}
+
+@media (max-width: 1179px) {
+  html.ml-dock-on:not(.has-cookie-banner) body {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  html.ml-dock-on.has-cookie-banner body {
+    padding-bottom: calc(240px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 520px) {
+  html.ml-dock-on.has-cookie-banner body {
+    padding-bottom: calc(300px + env(safe-area-inset-bottom));
+  }
+}
+
+html.legal-modal-open .ml-dock,
+#site-header.is-menu-open ~ .ml-dock,
+body:has(#site-header.is-menu-open) .ml-dock {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-dock-link,
+  .ml-dock-toggle,
+  .ml-dock-cta,
+  .ml-dock-vk,
+  .ml-dock-nav-link {
+    transition: none;
+  }
+}
+
+@media print {
+  .ml-dock {
+    display: none !important;
+  }
+
+  html.ml-dock-on #site-header,
+  html.ml-dock-on #app > main,
+  html.ml-dock-on #app > .site-footer {
+    padding-right: 0 !important;
+  }
+}

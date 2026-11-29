@@ -96,9 +96,25 @@
     return {
       items,
       total: items.reduce((sum, item) => sum + (item.price ?? 0), 0),
-      hasOnRequest: items.some((item) => item.price === undefined),
+      hasOnRequest: items.some((item) => item.price === undefined || item.price === null),
       isSelected: (key) => state.selected.includes(key),
     };
+  }
+
+  function priceGroupLabel(group) {
+    const map = site.priceGroupLabels || {};
+    return map[group] || group;
+  }
+
+  function itemPriceLabel(item) {
+    if (item.price === undefined || item.price === null) return "по запросу";
+    return `от ${formatPrice(item.price)}`;
+  }
+
+  function totalNoteText() {
+    const note = site.sections.request.totalNote || "";
+    const extra = booking().hasOnRequest ? "; позиции «по запросу» мастер оценит на осмотре" : "";
+    return `* ${note}${extra}`;
   }
 
   function toggleItem(key) {
@@ -192,23 +208,72 @@
     </div>`;
   }
 
-  function workCard(card, decorative) {
-    return `<li ${decorative ? 'aria-hidden="true"' : ""} class="shrink-0 pr-4 md:pr-6">
-      <article class="work-card group relative aspect-[16/10] w-[clamp(280px,30vw,460px)] overflow-hidden rounded-2xl border border-white/[0.08] bg-graphite">
-        ${picture({ src: card.src, srcSmall: card.srcSmall, alt: card.alt, width: card.width, height: card.height, className: "block h-full w-full", imgClass: "work-card-img transition-transform duration-700 ease-out", decorative })}
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/65"></div>
-        <span class="work-badge glass absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors duration-300 md:text-[13px]">${esc(card.badge)}</span>
-      </article>
+  function worksItems() {
+    return [...(site.worksRow1 || []), ...(site.worksRow2 || [])].filter((card) => card && card.src);
+  }
+
+  function workLabel(card) {
+    const badge = String(card.badge || "").trim();
+    return badge || "Работа студии";
+  }
+
+  function workCard(card, index) {
+    const label = workLabel(card);
+    const thumb = card.srcSmall || card.src;
+    return `<li class="works-grid__item">
+      <button type="button" class="work-card" data-work-index="${index}" aria-haspopup="dialog" aria-label="Открыть фото: ${esc(label)}">
+        <img class="work-card-img" src="${esc(thumb)}" alt="" width="${Number(card.width) || 800}" height="${Number(card.height) || 800}" loading="lazy" decoding="async" draggable="false">
+        <span class="work-card__shade" aria-hidden="true"></span>
+        <span class="work-badge">${esc(label)}</span>
+        <span class="work-card__open" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3 14 10"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>
+        </span>
+      </button>
     </li>`;
   }
 
-  function worksRow(cards, direction, label) {
-    const motion = !reducedMotion();
-    const list = cards.map((c) => workCard(c, false)).join("");
-    const dup = motion ? cards.map((c) => workCard(c, true)).join("") : "";
-    return `<div class="works-row works-marquee" data-works-dir="${direction === "backward" ? "backward" : "forward"}" aria-label="${esc(label)}" tabindex="0">
-      <ul class="works-marquee-track m-0 flex list-none p-0 w-max">${list}${dup}</ul>
+  function worksLightbox() {
+    return `<div id="works-lightbox" class="works-lightbox" hidden>
+      <div class="works-lightbox__dialog" role="dialog" aria-modal="true" aria-labelledby="works-lightbox-title">
+        <div class="works-lightbox__stage">
+          <button type="button" class="works-lightbox__nav works-lightbox__nav--prev" data-works-prev aria-label="Предыдущее фото">${icon("chevron-left", "size-5")}</button>
+          <figure class="works-lightbox__figure">
+            <img class="works-lightbox__img" alt="" width="1280" height="800" decoding="async" draggable="false">
+            <button type="button" class="works-lightbox__close" data-works-close aria-label="Закрыть просмотр">${icon("x", "size-5")}</button>
+            <p class="works-lightbox__loading" hidden>Загрузка фото…</p>
+            <p class="works-lightbox__fallback" hidden>Не удалось открыть фото.</p>
+          </figure>
+          <button type="button" class="works-lightbox__nav works-lightbox__nav--next" data-works-next aria-label="Следующее фото">${icon("chevron-right", "size-5")}</button>
+        </div>
+        <div class="works-lightbox__caption">
+          <p id="works-lightbox-title" class="works-lightbox__title"></p>
+          <p class="works-lightbox__count"></p>
+          <p class="works-lightbox__job"></p>
+        </div>
+        <p class="works-lightbox__hint">Стрелки листают фото, Esc закрывает</p>
+        <p id="works-lightbox-status" class="sr-only" aria-live="polite"></p>
+      </div>
     </div>`;
+  }
+
+  function renderWorks() {
+    const cards = worksItems();
+    const meta = site.sections.works || {};
+    const note =
+      meta.note ||
+      "Пары «до и после» для этих фото не размечены — в галерее только готовые снимки. Вид работ на карточках не указан.";
+    const gallery = cards.length
+      ? `<ul class="works-grid">${cards.map((card, index) => workCard(card, index)).join("")}</ul>`
+      : `<p class="works-empty" role="status">Фото работ пока не добавлены.</p>`;
+    const count = cards.length ? `<span class="works-note__count">${cards.length} фото</span>` : "";
+    return `<section id="works" aria-labelledby="works-title" class="section pt-[clamp(56px,7vw,96px)]">
+      <div class="container-x">
+        ${heading({ eyebrow: meta.eyebrow, title: meta.title, lead: meta.lead, id: "works-title" })}
+        <p class="works-note">${count}${esc(note)}</p>
+        ${gallery}
+      </div>
+      ${worksLightbox()}
+    </section>`;
   }
 
   function heroCSSVars() {
@@ -281,6 +346,26 @@
     </section>`;
   }
 
+  function renderHeaderContacts() {
+    const contacts = site.contacts || {};
+    const phone = contacts.phone || "";
+    const tel = phone.replace(/[^\d+]/g, "");
+    const schedule = `${contacts.schedule || ""}${contacts.scheduleNote || ""}`.trim();
+    const vk = site.social && site.social.vk;
+    const phoneLink = phone
+      ? `<a class="header-mobile-phone" href="tel:${esc(tel)}">${icon("phone", "size-4")}<span><span class="header-mobile-phone-label">Позвонить</span><span class="header-mobile-phone-num">${esc(phone)}</span></span></a>`
+      : "";
+    const hours = schedule
+      ? `<p class="header-mobile-hours">${icon("clock", "size-4")}<span>${esc(schedule)}</span></p>`
+      : "";
+    const vkLink =
+      vk && vk.url
+        ? `<a class="header-mobile-vk" href="${esc(vk.url)}" target="_blank" rel="noopener noreferrer">${esc(vk.title || "ВКонтакте")}</a>`
+        : "";
+    if (!phoneLink && !hours && !vkLink) return "";
+    return `<div class="header-mobile-contacts">${phoneLink}${hours}${vkLink}</div>`;
+  }
+
   function renderHeader() {
     const links = site.nav
       .map(
@@ -295,24 +380,27 @@
       )
       .join("");
     return `<header id="site-header">
+      <button type="button" class="header-menu-backdrop" tabindex="-1" aria-hidden="true"></button>
       <div class="container-x header-inner">
-        <div class="glass header-bar flex items-center justify-between gap-4 rounded-full py-2 pl-3 pr-2 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]">
-          <a href="#hero" class="brand-lockup brand-lockup--monogram" aria-label="${esc(site.brand.name)} — на главную">
+        <div class="glass header-bar flex items-center justify-between gap-3 rounded-full py-2 pl-3 pr-2 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]">
+          <a href="#hero" class="brand-lockup brand-lockup--monogram" aria-label="${esc(site.brand.name)} Detailing — на главную">
             ${brandMonogramLetters()}
+            <span class="header-brand-aside">Detailing</span>
           </a>
           <nav aria-label="Разделы" class="header-nav hidden lg:block">
             <ul class="m-0 flex list-none gap-1 p-0">${links}</ul>
           </nav>
           <div class="header-actions">
-            ${btn({ variant: "primary", href: "#request", className: "!min-h-11 !px-5 !text-[13px]", children: "Записаться" })}
+            ${btn({ variant: "primary", href: "#request", className: "header-cta !min-h-11 !px-5 !text-[13px]", children: "Записаться" })}
             <button type="button" class="header-menu-btn lg:hidden" id="header-menu-btn" aria-expanded="false" aria-controls="header-nav-mobile" aria-label="Открыть меню">
               ${icon("menu", "size-5 header-menu-icon")}
               ${icon("x", "size-5 header-menu-close")}
             </button>
           </div>
         </div>
-        <nav id="header-nav-mobile" class="header-mobile-nav lg:hidden" hidden>
+        <nav id="header-nav-mobile" class="header-mobile-nav lg:hidden" aria-label="Разделы" hidden>
           <ul class="m-0 list-none p-0">${mobileLinks}</ul>
+          ${renderHeaderContacts()}
         </nav>
       </div>
     </header>`;
@@ -683,7 +771,13 @@
   }
 
   function reviewQuote(review) {
-    return `«${review.text}»`;
+    let text = String(review.text || "")
+      .replace(/\s*\n+\s*/g, " ")
+      .replace(/[ \t]{2,}/g, " ")
+      .trim();
+    const wrapped = text.match(/^[«"“„]\s*([\s\S]*?)\s*[»"”]([.!?…]?)$/);
+    if (wrapped) text = `${wrapped[1].trim()}${wrapped[2] || ""}`;
+    return `«${text}»`;
   }
 
   function reviewServiceTheme(text) {
@@ -710,42 +804,46 @@
   function renderReviews() {
     if (!site.reviews.length) return "";
     const s = site.reviewSummary;
+    const yandexTarget = ' target="_blank" rel="noopener noreferrer"';
     const cards = site.reviews
       .map((r) => {
         const open = !!state.reviewOpen[r.key];
         const theme = r.serviceTheme || reviewServiceTheme(r.text);
         const yandexUrl = reviewYandexUrl(r);
-        const yandexTarget = ' target="_blank" rel="noopener noreferrer"';
-        return `<li class="review-card glass flex flex-col gap-3 rounded-2xl p-4 md:gap-4 md:p-6" data-review="${esc(r.key)}">
-          <div class="flex items-center gap-3">
-            <span aria-hidden="true" class="review-avatar display grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-ink md:size-12">${esc(r.initials)}</span>
-            <div class="min-w-0">
-              <p class="truncate text-sm font-medium text-ink md:text-base">${esc(r.author)}</p>
-              <p class="flex items-center gap-1.5 text-[13px] text-chrome">${icon("map-pin", "size-3.5")}<a class="review-yandex-source text-chrome underline-offset-2 transition-colors hover:text-amber hover:underline" href="${esc(yandexUrl)}"${yandexTarget} aria-label="Открыть отзыв ${esc(r.author)} на Яндекс Картах">${esc(r.source)}</a></p>
+        return `<li class="review-card glass" data-review="${esc(r.key)}">
+          <div class="review-card-top">
+            <span aria-hidden="true" class="review-avatar display">${esc(r.initials)}</span>
+            <div class="review-card-id">
+              <p class="review-author">${esc(r.author)}</p>
+              <p class="review-meta">
+                <span class="review-theme">${esc(theme)}</span>
+                <a class="review-yandex-source" href="${esc(yandexUrl)}"${yandexTarget} aria-label="Открыть отзыв ${esc(r.author)} на Яндекс Картах">${icon("map-pin", "size-3.5")}<span>${esc(r.source)}</span></a>
+              </p>
             </div>
+            <div class="review-stars">${stars(r.rating, `Оценка ${r.rating} из 5`, "size-3.5")}</div>
           </div>
-          <p class="review-theme text-[11px] font-semibold uppercase tracking-wide text-amber md:text-xs">${esc(theme)}</p>
-          ${stars(r.rating, `Оценка ${r.rating} из 5`)}
-          <blockquote class="review-text text-sm leading-relaxed text-ink/90 md:text-[15px] ${open ? "" : "review-text-clamp"}">${esc(reviewQuote(r)).replace(/\n/g, "<br>")}</blockquote>
-          <button type="button" class="review-toggle mt-auto self-start text-[13px] font-medium text-amber md:hidden" aria-expanded="${open}" data-toggle-review="${esc(r.key)}">${open ? "Свернуть" : "Читать полностью"}</button>
+          <blockquote class="review-text${open ? "" : " review-text-clamp"}">${esc(reviewQuote(r))}</blockquote>
+          <button type="button" class="review-toggle" aria-expanded="${open}" data-toggle-review="${esc(r.key)}">${open ? "Свернуть" : "Читать полностью"}</button>
         </li>`;
       })
       .join("");
+    const allReviewsUrl = yandexReviewsPageUrl();
     return `<section id="reviews" aria-labelledby="reviews-title" class="section isolate">
       ${backdrop("box-corridor", 0.7, "center 70%")}
       <div class="container-x">
-        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div class="review-head">
           ${heading({ ...site.sections.reviews, id: "reviews-title" })}
-          <div class="glass flex flex-wrap items-center gap-x-4 gap-y-2 self-start rounded-3xl px-5 py-4 lg:max-w-md">
-            <span class="display text-4xl font-semibold text-amber">${esc(s.rating)}</span>
+          <a class="review-summary glass" href="${esc(allReviewsUrl)}"${yandexTarget} aria-label="Оценка ${esc(s.rating)} из 5, ${esc(s.text)}. Открыть все отзывы на Яндекс Картах">
+            <span class="review-summary-score display">${esc(s.rating)}</span>
             ${stars(Math.round(Number(s.rating)), `Оценка ${s.rating} из 5`, "size-5")}
-            <span class="basis-full text-sm leading-snug text-chrome">${esc(s.text)}</span>
-          </div>
+            <span class="review-summary-note">${esc(s.text)}</span>
+          </a>
         </div>
-        <ul id="review-track" class="review-track mt-10 md:mt-14 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3">${cards}</ul>
-        <div class="mt-4 flex justify-center gap-3 md:hidden">
-          ${btn({ variant: "icon", attrs: 'aria-label="Предыдущие отзывы" data-reviews-dir="-1"', children: icon("chevron-left", "size-5") })}
-          ${btn({ variant: "icon", attrs: 'aria-label="Следующие отзывы" data-reviews-dir="1"', children: icon("chevron-right", "size-5") })}
+        <ul id="review-track" class="review-track md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3" aria-label="Отзывы клиентов">${cards}</ul>
+        <div class="review-nav">
+          ${btn({ variant: "icon", className: "review-nav-btn", attrs: 'aria-label="Предыдущие отзывы" data-reviews-dir="-1"', children: icon("chevron-left", "size-5") })}
+          <p class="review-progress" id="review-progress" aria-live="polite">1 из ${site.reviews.length}</p>
+          ${btn({ variant: "icon", className: "review-nav-btn", attrs: 'aria-label="Следующие отзывы" data-reviews-dir="1"', children: icon("chevron-right", "size-5") })}
         </div>
       </div>
     </section>`;
@@ -813,7 +911,10 @@
 
   function renderPills() {
     return `<div role="group" aria-label="Категории услуг" class="req-pills" id="req-pills">${[ALL, ...groups]
-      .map((g) => `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(g)}</button>`)
+      .map((g) => {
+        const label = g === ALL ? ALL : priceGroupLabel(g);
+        return `<button type="button" aria-pressed="${state.category === g}" data-category="${esc(g)}" class="req-pill">${esc(label)}</button>`;
+      })
       .join("")}</div>`;
   }
 
@@ -822,14 +923,15 @@
     const preview = b.items.slice(0, 4);
     const list =
       b.items.length === 0
-        ? `<p class="req-mini-empty">Отметьте услуги слева</p>`
+        ? `<p class="req-mini-empty">Отметьте услуги в прайсе</p>`
         : `<ul class="req-mini-list">${preview.map((i) => `<li>${esc(i.title)}</li>`).join("")}${b.items.length > preview.length ? `<li aria-label="и другие">…</li>` : ""}</ul>`;
     const total =
       b.total > 0
         ? `<span class="req-mini-from">от</span><span class="req-mini-sum">${formatPrice(b.total)}</span>`
         : `<span class="req-mini-sum">—</span>`;
+    const countLabel = b.items.length ? `<span class="req-mini-count">${b.items.length}</span>` : "";
     return `<aside aria-label="Смета, кратко" class="req-mini glass lg:hidden" id="req-mini">
-      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета</p>
+      <p class="req-mini-label"><span class="size-1.5 rounded-full bg-amber" aria-hidden="true"></span>Смета${countLabel}</p>
       ${list}
       <div class="req-mini-total" aria-live="polite">${total}</div>
       <button type="button" data-go-form class="req-mini-cta">К заявке${icon("arrow-right", "size-3.5")}</button>
@@ -841,14 +943,14 @@
     if (!b.items.length) {
       return `<p class="mt-5 text-sm leading-relaxed text-chrome">Отметьте услуги <span class="lg:hidden">в списке</span><span class="hidden lg:inline">слева</span> — смета соберётся здесь.</p>`;
     }
-    return `<ul class="req-sel mt-5 flex flex-col gap-3.5">${b.items
+    return `<ul class="req-sel mt-5 flex flex-col gap-2.5">${b.items
       .map(
-        (item) => `<li class="req-sel-row flex items-start gap-3">
+        (item) => `<li class="req-sel-row flex items-center gap-3">
           <span class="min-w-0 flex-1">
-            <span class="req-sel-cat">${esc(item.group)}</span>
             <span class="req-sel-title">${esc(item.title)}</span>
+            <span class="req-sel-cat">${esc(priceGroupLabel(item.group))}</span>
           </span>
-          <span class="req-sel-price tabular-nums">${item.price === undefined ? "по запросу" : formatPrice(item.price)}</span>
+          <span class="req-sel-price tabular-nums">${esc(itemPriceLabel(item))}</span>
           <button type="button" data-remove-item="${esc(item.key)}" aria-label="Убрать: ${esc(item.title)}" class="req-x">${icon("x", "size-4")}</button>
         </li>`
       )
@@ -873,7 +975,7 @@
       <ul class="req-form-services-list">${b.items
         .map(
           (item) =>
-            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">от ${formatPrice(item.price)}</span></li>`
+            `<li><span class="req-form-services-name">${esc(item.title)}</span><span class="req-form-services-price">${esc(itemPriceLabel(item))}</span></li>`
         )
         .join("")}</ul>
     </div>`;
@@ -900,7 +1002,7 @@
     }
     const consentErr = state.formTried && !state.form.consent;
     return `<form id="lead-form-wrap" novalidate class="req-form">
-      ${renderFormServicesSummary()}
+      <div id="req-form-services-slot">${renderFormServicesSummary()}</div>
       <div class="req-form-fields">
         ${field("lead-name", "name", "Ваше имя", false, 'type="text" autocomplete="name" data-field="name"')}
         ${field("lead-phone", "phone", "Телефон", false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" data-field="phone"')}
@@ -949,8 +1051,9 @@
       <div class="req-total-block mt-6 border-t border-white/10 pt-5">
         <div class="req-total-line${hasSum ? " req-total-line--has-sum" : ""}">
           <p class="req-total-label eyebrow !text-chrome">Расчётная стоимость</p>
-          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${totalLine}</span>
+          <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${hasSum ? totalLine : "—"}</span>
         </div>
+        <p class="req-total-note" id="req-total-note">${esc(totalNoteText())}</p>
       </div>
       <div class="req-standard-wrap mt-6">${renderPriceStandardNote()}</div>
       <div id="lead-form-slot" class="req-form-slot">${renderForm()}</div>
@@ -963,12 +1066,12 @@
 
   function isPriceGroupOpen(group) {
     if (state.category !== ALL) return state.category === group;
-    return !!state.priceGroupOpen[group];
+    return state.priceGroupOpen[group] !== false;
   }
 
   function togglePriceGroup(group) {
     if (state.category !== ALL) return;
-    state.priceGroupOpen[group] = !state.priceGroupOpen[group];
+    state.priceGroupOpen[group] = !isPriceGroupOpen(group);
     const list = document.getElementById("req-list");
     if (list) list.innerHTML = renderRequestList();
   }
@@ -985,15 +1088,17 @@
         const slug = priceGroupSlug(group);
         const open = isPriceGroupOpen(group);
         const accordion = state.category === ALL;
+        const label = priceGroupLabel(group);
+        const count = `<span class="req-group-count">${items.length}</span>`;
         const head =
           accordion
             ? `<h3 class="req-group-heading">
               <button type="button" class="req-group-toggle" aria-expanded="${open}" aria-controls="req-gr-body-${slug}" id="req-gr-${slug}" data-req-group-toggle="${esc(group)}">
-                <span class="req-group-title-text">${esc(group)}</span>
-                <span class="req-group-meta" aria-hidden="true">${icon("chevron-down", "req-group-chevron size-5")}</span>
+                <span class="req-group-title-text">${esc(label)}</span>
+                <span class="req-group-meta">${count}${icon("chevron-down", "req-group-chevron size-5")}</span>
               </button>
             </h3>`
-            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(group)}</span></h3>`;
+            : `<h3 class="req-group-heading req-group-heading--plain"><span class="req-group-title-text" id="req-gr-${slug}">${esc(label)}</span>${count}</h3>`;
         return `<section class="req-group${open ? " req-group--open" : ""}" data-req-group="${esc(group)}">
           ${head}
           <div class="req-group-rows" id="req-gr-body-${slug}" ${open ? "" : "hidden"}>${items.map((item) => renderPriceRow(item, { hideGroup: true })).join("")}</div>
@@ -1007,13 +1112,13 @@
       ${backdrop("studio-car", 0.5)}
       <div class="container-x">
         <div class="req-layout">
-          <div class="req-layout-filters mt-2 lg:mt-0">${renderPills()}</div>
           ${heading({
             ...site.sections.request,
             id: "request-title",
-            className: "req-layout-intro req-aside-head max-w-none",
+            className: "req-layout-intro req-aside-head max-w-3xl",
             leadClass: "mt-3 text-sm md:text-base",
           })}
+          <div class="req-layout-filters">${renderPills()}</div>
           <div class="req-layout-list req-split min-w-0">
             <div class="req-list min-w-0" id="req-list">${renderRequestList()}</div>
             ${renderMini()}
@@ -1050,17 +1155,7 @@
     app.innerHTML = `${renderHeader()}
       <main class="min-h-screen bg-obsidian text-ink">
         ${renderHero()}
-        ${
-          site.worksRow1.length
-            ? `<section id="works" aria-labelledby="works-title" class="section overflow-hidden pt-[clamp(56px,7vw,96px)]">
-                <div class="container-x">${heading({ ...site.sections.works, id: "works-title" })}</div>
-                <div class="mt-10 flex flex-col gap-4 md:mt-12 md:gap-6">
-                  ${worksRow(site.worksRow1, "forward", "Работы, первый ряд")}
-                  ${worksRow(site.worksRow2, "backward", "Работы, второй ряд")}
-                </div>
-              </section>`
-            : ""
-        }
+        ${renderWorks()}
         ${textStrip(site.strips.services, "amber")}
         ${site.services.length ? renderServices() : ""}
         ${textStrip(site.strips.brand)}
@@ -1185,10 +1280,14 @@
       const hasSum = b.total > 0;
       if (line) line.classList.toggle("req-total-line--has-sum", hasSum);
       if (totalEl) {
-        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "";
+        totalEl.textContent = hasSum ? `от ${formatPrice(b.total)}` : "—";
         totalEl.setAttribute("aria-hidden", hasSum ? "false" : "true");
       }
+      const note = document.getElementById("req-total-note");
+      if (note) note.textContent = totalNoteText();
     }
+    const servicesSlot = document.getElementById("req-form-services-slot");
+    if (servicesSlot && !state.formDone) servicesSlot.innerHTML = renderFormServicesSummary();
     document.querySelectorAll(".req-row").forEach((row) => {
       const key = row.getAttribute("data-toggle-item");
       row.setAttribute("aria-pressed", String(booking().isSelected(key)));
@@ -1262,7 +1361,9 @@
 
   function goToForm() {
     const el = document.getElementById("lead-name") || document.getElementById("lead-form-wrap");
-    el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerScrollInset() - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
     window.setTimeout(() => document.getElementById("lead-name")?.focus({ preventScroll: true }), 600);
   }
 
@@ -1277,41 +1378,83 @@
       const topbar = document.getElementById("site-topbar");
       const topbarH = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
       const h = Math.ceil(header.getBoundingClientRect().height);
-      document.documentElement.style.setProperty("--topbar-offset", `${topbarH}px`);
-      document.documentElement.style.setProperty("--header-offset", `${h + topbarH}px`);
+      const root = document.documentElement;
+      root.style.setProperty("--topbar-offset", `${topbarH}px`);
+      root.style.setProperty("--header-offset", `${h + topbarH}px`);
+      const banner = document.getElementById("cookie-banner");
+      let menuGap = 12;
+      if (banner && !banner.hidden) {
+        const rect = banner.getBoundingClientRect();
+        if (rect.height > 8 && rect.top < window.innerHeight) {
+          menuGap = Math.max(12, Math.ceil(window.innerHeight - rect.top + 10));
+        }
+      }
+      header.style.setProperty("--header-menu-bottom", `${menuGap}px`);
+    };
+
+    const navLinks = () => header.querySelectorAll("a.header-nav-link, a.header-mobile-link");
+
+    const updateActiveNav = () => {
+      const marker = headerScrollInset() + 28;
+      let current = "";
+      site.nav.forEach((item) => {
+        const id = String(item.href || "").replace(/^#/, "");
+        const section = id ? document.getElementById(id) : null;
+        if (!section) return;
+        if (section.getBoundingClientRect().top <= marker) current = item.href;
+      });
+      navLinks().forEach((link) => {
+        const on = Boolean(current) && link.getAttribute("href") === current;
+        link.classList.toggle("is-active", on);
+        if (on) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
     };
 
     const setScrolled = () => {
       header.classList.toggle("is-scrolled", window.scrollY > 10);
       setHeaderOffset();
+      updateActiveNav();
     };
 
-    const closeMenu = () => {
+    const closeMenu = ({ restoreFocus = false } = {}) => {
       if (!menuBtn || !mobileNav) return;
+      const wasOpen = menuBtn.getAttribute("aria-expanded") === "true";
       mobileNav.hidden = true;
       menuBtn.setAttribute("aria-expanded", "false");
       menuBtn.setAttribute("aria-label", "Открыть меню");
       header.classList.remove("is-menu-open");
       setHeaderOffset();
+      if (restoreFocus && wasOpen) menuBtn.focus();
     };
 
-    const openMenu = () => {
+    const openMenu = ({ focusFirst = false } = {}) => {
       if (!menuBtn || !mobileNav) return;
       mobileNav.hidden = false;
       menuBtn.setAttribute("aria-expanded", "true");
       menuBtn.setAttribute("aria-label", "Закрыть меню");
       header.classList.add("is-menu-open");
       setHeaderOffset();
+      if (focusFirst) mobileNav.querySelector("a")?.focus({ preventScroll: true });
     };
 
-    const toggleMenu = () => {
+    const toggleMenu = ({ focusFirst = false } = {}) => {
       if (!mobileNav) return;
-      if (mobileNav.hidden) openMenu();
-      else closeMenu();
+      if (mobileNav.hidden) openMenu({ focusFirst });
+      else closeMenu({ restoreFocus: focusFirst });
     };
 
     setScrolled();
     setHeaderOffset();
+    requestAnimationFrame(setHeaderOffset);
+    const cookieBanner = document.getElementById("cookie-banner");
+    if (cookieBanner) {
+      new MutationObserver(setHeaderOffset).observe(cookieBanner, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
+      if (window.ResizeObserver) new ResizeObserver(setHeaderOffset).observe(cookieBanner);
+    }
 
     let ticking = false;
     window.addEventListener(
@@ -1334,15 +1477,17 @@
 
     menuBtn?.addEventListener("click", (event) => {
       event.stopPropagation();
-      toggleMenu();
+      toggleMenu({ focusFirst: event.detail === 0 });
     });
 
-    mobileNav?.querySelectorAll("a").forEach((link) => {
+    header.querySelector(".header-menu-backdrop")?.addEventListener("click", () => closeMenu());
+
+    mobileNav?.querySelectorAll("a.header-mobile-link").forEach((link) => {
       link.addEventListener("click", () => closeMenu());
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") closeMenu({ restoreFocus: true });
     });
 
     document.addEventListener("click", (event) => {
@@ -1399,155 +1544,267 @@
     });
   }
 
-  function wrapWorksScroll(row, track) {
-    const half = track.scrollWidth / 2;
-    if (half <= 0) return;
-    if (row.scrollLeft >= half) row.scrollLeft -= half;
-    else if (row.scrollLeft < 0) row.scrollLeft += half;
-  }
-
   function bindWorks() {
-    const rows = document.querySelectorAll(".works-marquee");
-    if (!rows.length) return;
+    const section = document.getElementById("works");
+    const lightbox = document.getElementById("works-lightbox");
+    if (!section || !lightbox) return;
 
-    const worksSection = document.getElementById("works");
-    let sectionVisible = true;
-    if (worksSection) {
-      const io = new IntersectionObserver(([entry]) => {
-        sectionVisible = entry.isIntersecting;
-      }, { threshold: 0 });
-      io.observe(worksSection);
-    }
+    const items = worksItems();
+    if (lightbox.parentElement !== document.body) document.body.appendChild(lightbox);
 
-    const WORKS_CYCLE_MS = 18000;
+    const dialog = lightbox.querySelector(".works-lightbox__dialog");
+    const stage = lightbox.querySelector(".works-lightbox__stage");
+    const img = lightbox.querySelector(".works-lightbox__img");
+    const title = lightbox.querySelector("#works-lightbox-title");
+    const count = lightbox.querySelector(".works-lightbox__count");
+    const job = lightbox.querySelector(".works-lightbox__job");
+    const status = lightbox.querySelector("#works-lightbox-status");
+    const loading = lightbox.querySelector(".works-lightbox__loading");
+    const fallback = lightbox.querySelector(".works-lightbox__fallback");
+    const closeBtn = lightbox.querySelector("[data-works-close]");
+    const prevBtn = lightbox.querySelector("[data-works-prev]");
+    const nextBtn = lightbox.querySelector("[data-works-next]");
 
-    rows.forEach((row) => {
-      const track = row.querySelector(".works-marquee-track");
-      if (!track) return;
+    let index = 0;
+    let token = 0;
+    let open = false;
+    let lastFocus = null;
+    let swipe = null;
 
-      const dir = row.getAttribute("data-works-dir") === "backward" ? -1 : 1;
-      if (dir < 0 && track.scrollWidth > 0) row.scrollLeft = track.scrollWidth / 2;
+    const setBusy = (busy) => {
+      stage.classList.toggle("is-loading", busy);
+      if (loading) loading.hidden = !busy;
+      lightbox.setAttribute("aria-busy", busy ? "true" : "false");
+    };
 
-      let paused = false;
-      let grabbing = false;
-      let drag = null;
-      let scrollPos = row.scrollLeft;
-      let lastTs = 0;
-      let raf = 0;
+    const show = (nextIndex) => {
+      const total = items.length;
+      if (!total) return;
+      index = (nextIndex + total) % total;
+      const card = items[index];
+      const label = workLabel(card);
+      const my = ++token;
+      const full = card.src;
+      const thumb = card.srcSmall || full;
 
-      const setPaused = (value) => {
-        paused = value;
-      };
+      title.textContent = label;
+      count.textContent = `${index + 1} из ${total}`;
+      const service = String(card.service || card.job || "").trim();
+      job.textContent = service || "Вид работ не указан";
+      job.classList.toggle("is-placeholder", !service);
+      status.textContent = `${label}. Фото ${index + 1} из ${total}.`;
+      if (prevBtn) prevBtn.disabled = total < 2;
+      if (nextBtn) nextBtn.disabled = total < 2;
+      img.alt = card.alt || label;
+      img.width = Number(card.width) || 1280;
+      img.height = Number(card.height) || 800;
+      if (fallback) fallback.hidden = true;
 
-      const syncScrollPos = () => {
-        scrollPos = row.scrollLeft;
-      };
-
-      const tick = (ts) => {
-        const half = track.scrollWidth / 2;
-        const active = half > 0 && sectionVisible && !paused && !grabbing && !reducedMotion();
-        if (!active) {
-          lastTs = 0;
-          syncScrollPos();
-          raf = requestAnimationFrame(tick);
+      const reveal = (src, broken) => {
+        if (my !== token) return;
+        if (broken) {
+          img.removeAttribute("src");
+          if (fallback) fallback.hidden = false;
+          setBusy(false);
           return;
         }
-        if (!lastTs) lastTs = ts;
-        const dt = Math.min(ts - lastTs, 50);
-        lastTs = ts;
-        scrollPos += dir * (half / WORKS_CYCLE_MS) * dt;
-        if (scrollPos >= half) scrollPos -= half;
-        else if (scrollPos < 0) scrollPos += half;
-        row.scrollLeft = scrollPos;
-        raf = requestAnimationFrame(tick);
+        if (img.getAttribute("src") !== src) img.src = src;
+        setBusy(false);
       };
-      raf = requestAnimationFrame(tick);
 
-      row.addEventListener("mouseenter", () => setPaused(true));
-      row.addEventListener("mouseleave", () => {
-        if (!grabbing) setPaused(false);
-      });
+      if (img.getAttribute("src") === full && img.complete && img.naturalWidth > 0) {
+        setBusy(false);
+      } else {
+        setBusy(true);
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.onload = () => reveal(full, false);
+        pre.onerror = () => {
+          if (my !== token) return;
+          if (thumb && thumb !== full) {
+            const small = new Image();
+            small.decoding = "async";
+            small.onload = () => reveal(thumb, false);
+            small.onerror = () => reveal("", true);
+            small.src = thumb;
+          } else {
+            reveal("", true);
+          }
+        };
+        pre.src = full;
+        if (pre.complete) {
+          if (pre.naturalWidth > 0) reveal(full, false);
+          else pre.onerror();
+        }
+      }
 
-      row.addEventListener("keydown", (event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        const step = 320;
-        row.scrollLeft += event.key === "ArrowLeft" ? -step : step;
-        wrapWorksScroll(row, track);
-        syncScrollPos();
+      const ahead = items[(index + 1) % total];
+      if (ahead && ahead.src && ahead.src !== full) {
+        const warm = new Image();
+        warm.decoding = "async";
+        warm.src = ahead.src;
+      }
+    };
+
+    const focusables = () => [...lightbox.querySelectorAll("button:not(:disabled)")];
+
+    const onKey = (event) => {
+      if (!open) return;
+      if (event.key === "Escape") {
         event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        show(index - 1);
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        show(index + 1);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const list = focusables();
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !lightbox.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !lightbox.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const setInert = (value) => {
+      const app = document.getElementById("app");
+      if (app && "inert" in app) app.inert = value;
+    };
+
+    const openAt = (nextIndex, opener) => {
+      if (!items.length) return;
+      lastFocus = opener || document.activeElement;
+      lightbox.hidden = false;
+      document.body.classList.add("works-lightbox-open");
+      setInert(true);
+      open = true;
+      show(nextIndex);
+      document.addEventListener("keydown", onKey);
+      closeBtn?.focus();
+    };
+
+    const close = () => {
+      if (!open) return;
+      open = false;
+      token += 1;
+      lightbox.hidden = true;
+      document.body.classList.remove("works-lightbox-open");
+      setInert(false);
+      setBusy(false);
+      document.removeEventListener("keydown", onKey);
+      if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    };
+
+    section.querySelectorAll(".work-card-img").forEach((image) => {
+      image.addEventListener("error", () => {
+        image.closest(".work-card")?.classList.add("is-broken");
       });
-
-      row.addEventListener("pointerdown", (event) => {
-        if (event.button !== 0) return;
-        grabbing = true;
-        drag = { id: event.pointerId, x: event.clientX, scroll: row.scrollLeft };
-        row.classList.add("is-grabbing");
-        row.setPointerCapture(event.pointerId);
-        setPaused(true);
-      });
-
-      const endDrag = (event) => {
-        if (!drag || drag.id !== event.pointerId) return;
-        row.classList.remove("is-grabbing");
-        row.releasePointerCapture(event.pointerId);
-        drag = null;
-        grabbing = false;
-        if (!row.matches(":hover")) setPaused(false);
-      };
-
-      row.addEventListener("pointermove", (event) => {
-        if (!drag || drag.id !== event.pointerId) return;
-        row.scrollLeft = drag.scroll - (event.clientX - drag.x);
-        wrapWorksScroll(row, track);
-        syncScrollPos();
-      });
-
-      const endDragAndSync = (event) => {
-        endDrag(event);
-        syncScrollPos();
-      };
-
-      row.addEventListener("pointerup", endDragAndSync);
-      row.addEventListener("pointercancel", endDragAndSync);
     });
+
+    section.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-work-index]");
+      if (!btn || !section.contains(btn)) return;
+      const nextIndex = Number(btn.getAttribute("data-work-index"));
+      if (!Number.isInteger(nextIndex) || !items[nextIndex]) return;
+      openAt(nextIndex, btn);
+    });
+
+    lightbox.addEventListener("click", (event) => {
+      if (event.target.closest("[data-works-close]")) {
+        close();
+        return;
+      }
+      if (event.target.closest("[data-works-prev]")) {
+        show(index - 1);
+        return;
+      }
+      if (event.target.closest("[data-works-next]")) {
+        show(index + 1);
+        return;
+      }
+      if (dialog && !dialog.contains(event.target)) close();
+    });
+
+    const trackSwipe = (event) => {
+      if (!open || event.button !== 0) return;
+      if (event.target.closest("button")) return;
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      lightbox.setPointerCapture?.(event.pointerId);
+    };
+
+    lightbox.addEventListener("pointerdown", trackSwipe);
+    lightbox.addEventListener("pointerup", (event) => {
+      if (!swipe || swipe.id !== event.pointerId) return;
+      const dx = event.clientX - swipe.x;
+      const dy = event.clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+      show(dx < 0 ? index + 1 : index - 1);
+    });
+    lightbox.addEventListener("pointercancel", () => {
+      swipe = null;
+    });
+  }
+
+  function syncReviewToggles() {
+    const mobile = window.matchMedia("(max-width: 767.98px)").matches;
+    document.querySelectorAll("#reviews [data-toggle-review]").forEach((btn) => {
+      const quote = btn.closest("[data-review]")?.querySelector(".review-text");
+      if (!quote) return;
+      if (!mobile) {
+        btn.hidden = true;
+        return;
+      }
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.hidden = open ? false : quote.scrollHeight <= quote.clientHeight + 2;
+    });
+  }
+
+  function syncReviewChrome() {
+    const track = document.getElementById("review-track");
+    if (!track) return;
+    const cards = [...track.querySelectorAll(".review-card")];
+    const label = document.getElementById("review-progress");
+    const prev = document.querySelector("#reviews [data-reviews-dir='-1']");
+    const next = document.querySelector("#reviews [data-reviews-dir='1']");
+    if (!cards.length) return;
+    const trackLeft = track.getBoundingClientRect().left;
+    let index = 0;
+    let best = Infinity;
+    cards.forEach((card, i) => {
+      const dist = Math.abs(card.getBoundingClientRect().left - trackLeft);
+      if (dist < best) {
+        best = dist;
+        index = i;
+      }
+    });
+    if (label) label.textContent = `${index + 1} из ${cards.length}`;
+    const mobile = window.matchMedia("(max-width: 767.98px)").matches;
+    if (prev) prev.disabled = !mobile || index <= 0;
+    if (next) next.disabled = !mobile || index >= cards.length - 1;
+    syncReviewToggles();
   }
 
   function bindReviews() {
     const track = document.getElementById("review-track");
-    if (!track || reducedMotion()) return;
-    const cards = track.querySelectorAll(".review-card");
-    if (!cards.length) return;
-    const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (fineHover) return;
-
-    const clearPressed = () => {
-      cards.forEach((c) => c.classList.remove("review-card--pressed"));
-    };
-
-    track.addEventListener("scroll", clearPressed, { passive: true });
-
-    const gridLayout = window.matchMedia("(min-width: 768px)").matches;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const card = entry.target;
-          const prominent = entry.isIntersecting && entry.intersectionRatio >= 0.62;
-          card.classList.toggle("review-card--in-view", prominent);
-        });
-      },
-      gridLayout
-        ? { root: null, threshold: [0, 0.35, 0.62] }
-        : { root: track, threshold: [0, 0.35, 0.62, 0.85] },
-    );
-    cards.forEach((card) => io.observe(card));
-
-    document.addEventListener(
-      "pointerdown",
-      (event) => {
-        if (!event.target.closest("#reviews")) clearPressed();
-      },
-      { passive: true },
-    );
+    if (!track) return;
+    track.addEventListener("scroll", () => syncReviewChrome(), { passive: true });
+    window.addEventListener("resize", () => syncReviewChrome());
+    syncReviewChrome();
   }
 
   function bindBeforeAfter() {
@@ -1780,14 +2037,17 @@
         quote?.classList.toggle("review-text-clamp", !state.reviewOpen[key]);
         reviewBtn.setAttribute("aria-expanded", String(!!state.reviewOpen[key]));
         reviewBtn.textContent = state.reviewOpen[key] ? "Свернуть" : "Читать полностью";
+        syncReviewToggles();
         return;
       }
       const dirBtn = event.target.closest("[data-reviews-dir]");
-      if (dirBtn) {
+      if (dirBtn && !dirBtn.disabled) {
         const track = document.getElementById("review-track");
         if (track) {
           const dir = Number(dirBtn.getAttribute("data-reviews-dir"));
-          const width = (track.firstElementChild?.getBoundingClientRect().width ?? track.clientWidth * 0.78) + 12;
+          const card = track.querySelector(".review-card");
+          const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+          const width = (card?.getBoundingClientRect().width ?? track.clientWidth) + gap;
           track.scrollBy({ left: dir * width, behavior: reducedMotion() ? "auto" : "smooth" });
         }
         return;

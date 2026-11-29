@@ -125,6 +125,7 @@ window.ML_SITE = {
       eyebrow: "Наши работы",
       title: "Наши работы",
       lead: "Автомобили клиентов студии — фото с Яндекс Карт.",
+      note: "Пары «до и после» для этих фото не размечены — в галерее только готовые снимки. Вид работ на карточках не указан.",
     },
     services: {
       eyebrow: "Услуги",
@@ -147,9 +148,9 @@ window.ML_SITE = {
     },
     location: { eyebrow: "Как добраться", title: "Как нас найти" },
     request: {
-      eyebrow: "Калькулятор",
-      title: "Соберите заявку",
-      lead: "Отметьте услуги — сразу увидите ориентир по цене. Точную стоимость назовут после осмотра.",
+      eyebrow: "Цены",
+      title: "Прайс студии",
+      lead: "Все суммы — «от». Отметьте услуги, и калькулятор соберёт ориентир. Точную стоимость назовём после осмотра.",
       standard: {
         title: "Как считается цена",
         text: "В прайсе все суммы указаны «от». Итог зависит от автомобиля и его состояния — точную стоимость назовём после осмотра.",
@@ -227,7 +228,7 @@ window.ML_SITE = {
     },
   ],
   worksRow1: [
-    { key: "work-10", badge: "Zeekr 007", src: "./images/works/work-10.webp", srcSmall: "./images/works/work-10-800.webp", alt: "Zeekr 007 — ML", width: 1016, height: 1016 },
+    { key: "work-10", badge: "Changan Qiyuan A06", src: "./images/works/work-10.webp", srcSmall: "./images/works/work-10-800.webp", alt: "Changan Qiyuan A06 — ML", width: 1016, height: 1016 },
     { key: "work-11", badge: "Porsche Panamera GTS", src: "./images/works/work-11.webp", srcSmall: "./images/works/work-11-800.webp", alt: "Porsche Panamera GTS — ML", width: 1086, height: 1086 },
     { key: "work-12", badge: "Honda CR-V", src: "./images/works/work-12.webp", srcSmall: "./images/works/work-12-800.webp", alt: "Honda CR-V — ML", width: 918, height: 918 },
     { key: "work-13", badge: "Kia Ceed", src: "./images/works/work-13.webp", srcSmall: "./images/works/work-13-800.webp", alt: "Kia Ceed — ML", width: 1086, height: 1086 },
@@ -239,7 +240,7 @@ window.ML_SITE = {
     { key: "work-17", badge: "Mitsubishi Lancer, Mercedes-Benz S-Class", src: "./images/works/work-17.webp", srcSmall: "./images/works/work-17-800.webp", alt: "Mitsubishi Lancer и Mercedes-Benz S-Class — ML", width: 998, height: 998 },
     { key: "work-18", badge: "Porsche Cayenne", src: "./images/works/work-18.webp", srcSmall: "./images/works/work-18-800.webp", alt: "Porsche Cayenne — ML", width: 1086, height: 1086 },
     { key: "work-19", badge: "Mercedes-Benz CLS", src: "./images/works/work-19.webp", srcSmall: "./images/works/work-19-800.webp", alt: "Mercedes-Benz CLS — ML", width: 1086, height: 1086 },
-    { key: "work-20", badge: "Zeekr 007", src: "./images/works/work-20.webp", srcSmall: "./images/works/work-20-800.webp", alt: "Zeekr 007 — ML", width: 1016, height: 1016 },
+    { key: "work-20", badge: "Changan Qiyuan A06", src: "./images/works/work-20.webp", srcSmall: "./images/works/work-20-800.webp", alt: "Changan Qiyuan A06 — ML", width: 1016, height: 1016 },
     { key: "work-00", badge: "Porsche Panamera", src: "./images/works/work-00.webp", srcSmall: "./images/works/work-00-800.webp", alt: "Porsche Panamera — ML", width: 1280, height: 800 },
     { key: "work-01", badge: "Mercedes-Benz G-Class", src: "./images/works/work-01.webp", srcSmall: "./images/works/work-01-800.webp", alt: "Mercedes-Benz G-Class — ML", width: 1280, height: 800 },
     { key: "work-02", badge: "Mercedes-Benz CLS", src: "./images/works/work-02.webp", srcSmall: "./images/works/work-02-800.webp", alt: "Mercedes-Benz CLS — ML", width: 1280, height: 800 },
@@ -475,6 +476,11 @@ window.ML_SITE = {
     "Другое",
     "Шумоизоляция",
   ],
+  /* Подписи групп в прайсе. Ключ — поле group в priceList, суммы не меняются. */
+  priceGroupLabels: {
+    "Броня": "Бронирование плёнкой",
+    "Другое": "Полировка и антихром",
+  },
   priceList: [
     { key: "tint-front", group: "Тонировка", title: "Передний полукруг", price: 5000 },
     { key: "tint-3", group: "Тонировка", title: "Боковые стёкла", price: 2700 },
