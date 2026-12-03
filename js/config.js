@@ -479,7 +479,7 @@ window.ML_SITE = {
    * payload: { name, phone, car, items, total, hasOnRequest }
    */
   leads: {
-    endpoint: "https://ml-detailing-leads.mldetailing.workers.dev",
+    endpoint: "https://ml-detailing-leads.pultly.workers.dev",
     clientKey: "7a884a6b690db7871f2ff8d46e68a54efdb04f869425ccde",
   },
 
