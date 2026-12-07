@@ -212,7 +212,7 @@ window.ML_SITE = {
     { key: "work-06", badge: "Porsche Cayenne", src: "./images/works/work-06.webp", srcSmall: "./images/works/work-06-800.webp", alt: "Porsche Cayenne — ML", width: 912, height: 570 },
     { key: "work-07", badge: "Lada Priora", src: "./images/works/work-07.webp", srcSmall: "./images/works/work-07-800.webp", alt: "Lada Priora — ML", width: 1280, height: 800 },
     { key: "work-08", badge: "Kia Picanto", src: "./images/works/work-08.webp", srcSmall: "./images/works/work-08-800.webp", alt: "Kia Picanto — ML", width: 960, height: 600 },
-    { key: "work-09", badge: "Changan UNI-K", src: "./images/works/work-09.webp", srcSmall: "./images/works/work-09-800.webp", alt: "Changan UNI-K — ML", width: 961, height: 601 },
+    { key: "work-09", badge: "Changan UNI-Z", src: "./images/works/work-09.webp", srcSmall: "./images/works/work-09-800.webp", alt: "Changan UNI-Z — ML", width: 961, height: 601 },
   ],
   services: [
     {
