@@ -47,7 +47,7 @@
   bar.className = "site-topbar";
   bar.innerHTML = `<div class="site-topbar-inner"><p class="site-topbar-meta">${addressLink}${
     schedule ? `<span class="site-topbar-hours">${esc(schedule)}</span>` : ""
-  }</p><p class="site-topbar-actions">${phonesBlock}${vkLink}</p></div>`;
+  }</p><div class="site-topbar-trail">${phonesBlock}${vkLink}</div></div>`;
 
   const app = document.getElementById("app");
   if (app) app.prepend(bar);

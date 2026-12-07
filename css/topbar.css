@@ -38,7 +38,7 @@
 }
 
 .site-topbar-meta,
-.site-topbar-actions {
+.site-topbar-trail {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -46,7 +46,7 @@
   min-width: 0;
 }
 
-.site-topbar-actions {
+.site-topbar-trail {
   flex-shrink: 1;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -149,15 +149,25 @@
   }
 
   .site-topbar-inner {
-    align-items: flex-start;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "meta vk"
+      "phones phones";
+    align-items: center;
+    gap: 4px 10px;
     min-height: 0;
-    padding-block: 5px;
+    padding-block: 6px;
+    padding-inline: 12px;
   }
 
   .site-topbar-meta {
-    flex: 1 1 100%;
+    grid-area: meta;
     min-width: 0;
+  }
+
+  .site-topbar-trail {
+    display: contents;
   }
 
   .site-topbar-address,
@@ -170,27 +180,37 @@
     margin: 0;
   }
 
-  .site-topbar-inner {
-    gap: 6px 8px;
-    padding-inline: 12px;
-  }
-
-  .site-topbar-actions {
-    flex: 1 1 auto;
-    gap: 8px 10px;
-    margin-left: auto;
+  .site-topbar-vk {
+    grid-area: vk;
+    justify-self: end;
   }
 
   .site-topbar-phones {
-    gap: 6px 10px;
+    grid-area: phones;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    max-width: 100%;
   }
 
   .site-topbar-phone {
-    gap: 4px;
+    gap: 5px;
+    max-width: 100%;
+    font-size: 11px;
+  }
+
+  .site-topbar-phone-label {
+    flex-shrink: 0;
+    color: #d4d4d8;
+    font-size: 11px;
+    font-weight: 600;
   }
 
   .site-topbar-phone-num {
-    font-size: 10px;
-    letter-spacing: -0.01em;
+    font-size: 11px;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
   }
 }
