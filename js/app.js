@@ -1688,7 +1688,9 @@
       frame.addEventListener("pointerup", end);
       frame.addEventListener("pointercancel", end);
       frame.addEventListener("pointerleave", (event) => {
-        if (event.pointerType === "mouse" && !touch && !card.closest("#services")) setPos(0);
+        if (event.pointerType !== "mouse" || touch) return;
+        if (card.closest("#services")) setPos(50, true);
+        else setPos(0);
       });
       handle.addEventListener("keydown", (event) => {
         const map = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -20, PageUp: 20 };
