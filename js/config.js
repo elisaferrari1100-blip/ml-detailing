@@ -232,8 +232,8 @@ window.ML_SITE = {
       price: "от 2\u00a0000\u00a0₽",
       image: { src: "./images/services/tint.webp", srcSmall: "./images/services/tint-800.webp", alt: "Тонировка — работа студии ML", width: 960, height: 1200 },
       compare: {
-        before: { src: "./images/services/tint-before.webp?v=20261207-services2", alt: "Тонировка — до", width: 1086, height: 1086 },
-        after: { src: "./images/services/tint-after.webp?v=20261207-services2", alt: "Тонировка — после", width: 1086, height: 1086 },
+        before: { src: "./images/services/tint-before.webp?v=20261207-services4", alt: "Тонировка — до", width: 1086, height: 1448 },
+        after: { src: "./images/services/tint-after.webp?v=20261207-services4", alt: "Тонировка — после", width: 1086, height: 1448 },
       },
     },
     {
@@ -260,8 +260,8 @@ window.ML_SITE = {
       price: "от 2\u00a0000\u00a0₽",
       image: { src: "./images/services/styling.webp", srcSmall: "./images/services/styling-800.webp", alt: "Антихром — работа студии ML", width: 1024, height: 1280 },
       compare: {
-        before: { src: "./images/services/antichrome-before.webp?v=20261207-services2", alt: "Антихром — до", width: 1086, height: 1448 },
-        after: { src: "./images/services/antichrome-after.webp?v=20261207-services2", alt: "Антихром — после", width: 1086, height: 1448 },
+        before: { src: "./images/services/antichrome-before.webp?v=20261207-services4", alt: "Антихром — до", width: 1086, height: 1448 },
+        after: { src: "./images/services/antichrome-after.webp?v=20261207-services4", alt: "Антихром — после", width: 1086, height: 1448 },
       },
     },
     {
@@ -290,6 +290,10 @@ window.ML_SITE = {
         alt: "Полировка автомобиля — работа студии ML",
         width: 1280,
         height: 800,
+      },
+      compare: {
+        before: { src: "./images/services/polish-before.webp?v=20261207-services4", alt: "Полировка кузова — до", width: 1086, height: 1448 },
+        after: { src: "./images/services/polish-after.webp?v=20261207-services4", alt: "Полировка кузова — после", width: 1086, height: 1448 },
       },
     },
   ],

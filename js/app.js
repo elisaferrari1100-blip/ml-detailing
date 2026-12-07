@@ -574,7 +574,7 @@
   function serviceComparePair(svc) {
     const own = svc?.compare;
     if (own?.before?.src && own?.after?.src) {
-      return { key: svc.key, title: svc.title, fit: "contain", before: own.before, after: own.after };
+      return { key: svc.key, title: svc.title, fit: "cover", before: own.before, after: own.after };
     }
     const placeholder = site.beforeAfter && site.beforeAfter[0];
     if (!placeholder?.before?.src || !placeholder?.after?.src) return null;
@@ -1129,8 +1129,12 @@
     if (!pair) return;
     frame.classList.toggle("svc-frame--contain", pair.fit === "contain");
     frame.setAttribute("data-svc-pair", pair.key);
+    const baFrame = frame.querySelector(".ba-frame");
     const before = frame.querySelector(".ba-img:not(.ba-after)");
     const after = frame.querySelector(".ba-img.ba-after");
+    if (baFrame && pair.before?.width && pair.before?.height) {
+      baFrame.style.aspectRatio = `${pair.before.width} / ${pair.before.height}`;
+    }
     paintCompareImage(before, pair.before);
     paintCompareImage(after, pair.after);
     const handle = frame.querySelector("[data-ba-handle]");

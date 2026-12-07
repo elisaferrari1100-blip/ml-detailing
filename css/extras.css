@@ -1007,9 +1007,13 @@ html {
   width: 100%;
   min-height: 12rem;
   border-radius: inherit;
+  overflow: hidden;
+  aspect-ratio: auto;
 }
 .svc-frame--compare .ba-img {
   opacity: 1;
+  object-fit: cover;
+  object-position: center center;
 }
 .svc-frame--compare .ba-after {
   transform: translateZ(0);
@@ -1023,16 +1027,11 @@ html {
   top: calc(var(--header-offset, 6.5rem) + 0.75rem);
   max-height: calc(100svh - var(--header-offset, 6.5rem) - 1.5rem);
 }
-#services .svc-frame--contain .svc-ba-card,
-#services .svc-frame--contain .ba-frame {
+#services .svc-frame--compare .svc-ba-card,
+#services .svc-frame--compare .ba-frame {
   height: 100%;
   max-height: none;
   aspect-ratio: auto;
-}
-#services .svc-frame--contain .ba-img {
-  object-fit: contain;
-  object-position: center center;
-  background: #101115;
 }
 #services .svc-layout,
 #services .svc-main,
