@@ -6,4 +6,5 @@ LEAD_EMAIL_FROM=ML Detailing <onboarding@resend.dev>
 LEAD_CLIENT_KEY=dev-test-key-change-me
 # ВКонтакте: оба поля нужны, иначе канал выключен. Сюда только для локального wrangler dev, файл не коммитить.
 VK_GROUP_TOKEN=
+# один id или несколько через запятую, например: 480714021,165741824
 VK_PEER_ID=

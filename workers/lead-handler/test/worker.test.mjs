@@ -299,6 +299,62 @@ describe("worker fetch", () => {
     assert.equal(body.details.length, 3);
   });
 
+  it("несколько VK_PEER_ID через запятую — отдельный messages.send каждому", async () => {
+    const multiEnv = {
+      ...vkEnv,
+      VK_PEER_ID: " 480714021 , 165741824 ",
+    };
+    const res = await worker.fetch(leadRequest(), multiEnv);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.vk, true);
+    assert.deepEqual(body.vk_peers, { "480714021": true, "165741824": true });
+
+    const vkCalls = requests.filter((r) => r.url.includes("api.vk.com"));
+    assert.equal(vkCalls.length, 2);
+    const peerIds = vkCalls.map((r) => new URLSearchParams(r.init.body).get("peer_id")).sort();
+    assert.deepEqual(peerIds, ["165741824", "480714021"]);
+    const randomIds = vkCalls.map((r) => new URLSearchParams(r.init.body).get("random_id"));
+    assert.notEqual(randomIds[0], randomIds[1]);
+  });
+
+  it("сбой одного VK получателя не блокирует других", async () => {
+    const multiEnv = {
+      ...vkEnv,
+      VK_PEER_ID: "480714021,165741824",
+    };
+    globalThis.fetch = async (url, init) => {
+      const href = String(url);
+      requests.push({ url: href, init });
+      if (href.includes("api.vk.com")) {
+        const peerId = new URLSearchParams(init.body).get("peer_id");
+        if (peerId === "165741824") {
+          return new Response(
+            JSON.stringify({
+              error: { error_code: 901, error_msg: "Can't send messages for users without permission" },
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ response: 1 }), { status: 200 });
+      }
+      if (href.includes("api.telegram.org")) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      if (href.includes("api.resend.com")) {
+        return new Response(JSON.stringify({ id: "msg_1" }), { status: 200 });
+      }
+      return originalFetch(url, init);
+    };
+    const res = await worker.fetch(leadRequest(), multiEnv);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.vk, true);
+    assert.deepEqual(body.vk_peers, { "480714021": true, "165741824": false });
+    assert.ok(body.warnings.some((line) => line.includes("165741824") && line.includes("901")));
+  });
+
   it("одного ВК достаточно, чтобы принять заявку", async () => {
     const res = await worker.fetch(leadRequest(), {
       VK_GROUP_TOKEN: "vk-group-token",

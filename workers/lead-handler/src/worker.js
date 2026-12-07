@@ -50,10 +50,18 @@ function hasFormSubmit(env) {
   return Boolean(env.LEAD_EMAIL_TO && !env.RESEND_API_KEY);
 }
 
+function parseVkPeerIds(env) {
+  const raw = String(env.VK_PEER_ID || "").trim();
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+}
+
 function hasVk(env) {
   const token = String(env.VK_GROUP_TOKEN || "").trim();
-  const peerId = String(env.VK_PEER_ID || "").trim();
-  return Boolean(token && peerId);
+  return Boolean(token && parseVkPeerIds(env).length);
 }
 
 function channelsConfigured(env) {
@@ -75,9 +83,8 @@ function redactSecret(text, secret) {
   return String(text).split(secret).join("***");
 }
 
-async function sendVk(env, text) {
+async function sendVkToPeer(env, peerId, text) {
   const token = String(env.VK_GROUP_TOKEN).trim();
-  const peerId = String(env.VK_PEER_ID).trim();
   const body = new URLSearchParams({
     peer_id: peerId,
     random_id: String(vkRandomId()),
@@ -109,6 +116,27 @@ async function sendVk(env, text) {
     throw new Error("VK empty response");
   }
   return true;
+}
+
+/** Отправка всем получателям из VK_PEER_ID (через запятую). Ошибка одного не мешает остальным. */
+async function sendVk(env, text) {
+  const peerIds = parseVkPeerIds(env);
+  const peerResults = {};
+  const warnings = [];
+  let anySuccess = false;
+
+  for (const peerId of peerIds) {
+    try {
+      await sendVkToPeer(env, peerId, text);
+      peerResults[peerId] = true;
+      anySuccess = true;
+    } catch (e) {
+      peerResults[peerId] = false;
+      warnings.push(`vk:${peerId}: ${e.message}`);
+    }
+  }
+
+  return { ok: anySuccess, peerResults, warnings };
 }
 
 async function sendTelegram(env, html) {
@@ -275,12 +303,13 @@ export default {
       }
     }
 
+    let vkPeers;
     if (vk) {
-      try {
-        await sendVk(env, emailText);
-        results.vk = true;
-      } catch (e) {
-        errors.push(`vk: ${e.message}`);
+      const vkOutcome = await sendVk(env, emailText);
+      results.vk = vkOutcome.ok;
+      errors.push(...vkOutcome.warnings);
+      if (Object.keys(vkOutcome.peerResults).length > 1) {
+        vkPeers = vkOutcome.peerResults;
       }
     }
 
@@ -289,6 +318,8 @@ export default {
       return jsonResponse(request, env, 502, { ok: false, error: "delivery_failed", details: errors });
     }
 
-    return jsonResponse(request, env, 200, { ok: true, ...results, warnings: errors.length ? errors : undefined });
+    const body = { ok: true, ...results, warnings: errors.length ? errors : undefined };
+    if (vkPeers) body.vk_peers = vkPeers;
+    return jsonResponse(request, env, 200, body);
   },
 };
