@@ -194,7 +194,7 @@ window.ML_SITE = {
     { key: "work-11", badge: "Porsche Panamera GTS", src: "./images/works/work-11.webp", srcSmall: "./images/works/work-11-800.webp", alt: "Porsche Panamera GTS — ML", width: 1086, height: 1086 },
     { key: "work-12", badge: "Honda CR-V", src: "./images/works/work-12.webp", srcSmall: "./images/works/work-12-800.webp", alt: "Honda CR-V — ML", width: 918, height: 918 },
     { key: "work-13", badge: "Kia Ceed", src: "./images/works/work-13.webp", srcSmall: "./images/works/work-13-800.webp", alt: "Kia Ceed — ML", width: 1086, height: 1086 },
-    { key: "work-14", badge: "Changan UNI-T", src: "./images/works/work-14.webp", srcSmall: "./images/works/work-14-800.webp", alt: "Changan UNI-T — ML", width: 1086, height: 1086 },
+    { key: "work-14", badge: "Changan UNI-Z", src: "./images/works/work-14.webp", srcSmall: "./images/works/work-14-800.webp", alt: "Changan UNI-Z — ML", width: 1086, height: 1086 },
     { key: "work-15", badge: "Porsche Panamera GTS", src: "./images/works/work-15.webp", srcSmall: "./images/works/work-15-800.webp", alt: "Porsche Panamera GTS — ML", width: 1086, height: 1086 },
   ],
   worksRow2: [

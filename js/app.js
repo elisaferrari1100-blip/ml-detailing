@@ -10,6 +10,7 @@
     selected: [],
     category: ALL,
     serviceHover: null,
+    servicePreviewIndex: null,
     serviceOpenDesktop: null,
     serviceOpenTouch: null,
     form: { name: "", phone: "", car: "", consent: false },
@@ -483,7 +484,7 @@
     const canBook = svcCanBook(svc);
     const selected = canBook && b.isSelected(svc.priceItem);
     const open = state.serviceOpenDesktop === svc.key;
-    const highlighted = state.serviceHover === index || open;
+    const highlighted = state.servicePreviewIndex === index || state.serviceHover === index || open;
     return `<li class="svc-item svc-item--row" data-key="${esc(svc.key)}" data-active="${highlighted}" data-open="${open}">
       <div class="svc-row-shell">
         <button type="button" class="svc-row" aria-expanded="${open}" data-toggle-service="${esc(svc.key)}">
@@ -556,6 +557,7 @@
   }
 
   function activeServiceIndex() {
+    if (state.servicePreviewIndex != null) return state.servicePreviewIndex;
     if (state.serviceHover != null) return state.serviceHover;
     const openIdx = site.services.findIndex((s) => s.key === state.serviceOpenDesktop);
     return openIdx >= 0 ? openIdx : 0;
@@ -585,7 +587,7 @@
     if (!pair) return "";
     const fit = pair.fit === "contain" ? " svc-frame--contain" : "";
     return `<div class="svc-frame svc-frame--compare${fit}" id="svc-frame" data-svc-pair="${esc(pair.key)}">
-      ${renderBaCompare(pair, { cardClass: "ba-card svc-ba-card", eager: true })}
+      ${renderBaCompare(pair, { cardClass: "ba-card svc-ba-card", eager: true, start: 50 })}
       <div class="svc-caption glass">
         <span class="svc-caption-title display">${esc(active.title)}</span>
         ${active.price ? `<span class="svc-caption-price">${esc(active.price)}</span>` : ""}
@@ -620,7 +622,7 @@
 
   function renderBaCompare(pair, { cardClass = "ba-card", eager = false, start } = {}) {
     const touch = isTouch();
-    const pos = Number.isFinite(start) ? clampPos(start) : touch ? 50 : 0;
+    const pos = Number.isFinite(start) ? clampPos(start) : 50;
     const load = eager
       ? 'loading="eager" fetchpriority="high" decoding="sync"'
       : 'loading="lazy" decoding="async"';
@@ -1043,7 +1045,7 @@
       const index = site.services.indexOf(svc);
       if (!svc || index < 0) return;
       const open = state.serviceOpenDesktop === svc.key;
-      const highlighted = state.serviceHover === index || open;
+      const highlighted = state.servicePreviewIndex === index || state.serviceHover === index || open;
       li.setAttribute("data-active", String(highlighted));
       li.setAttribute("data-open", String(open));
       const row = li.querySelector(".svc-row");
@@ -1453,6 +1455,7 @@
     });
     list.querySelectorAll(".svc-item--row").forEach((li, index) => {
       li.addEventListener("mouseenter", () => {
+        state.servicePreviewIndex = index;
         state.serviceHover = index;
         refreshServicesChrome();
       });
@@ -1622,7 +1625,7 @@
       const touch = isTouch();
       const rawStart = frame?.getAttribute("data-ba-start");
       const parsedStart = rawStart == null || rawStart === "" ? NaN : Number(rawStart);
-      let target = Number.isFinite(parsedStart) ? clampPos(parsedStart) : touch ? 50 : 0;
+      let target = Number.isFinite(parsedStart) ? clampPos(parsedStart) : 50;
       let current = target;
       let raf = 0;
       let pointer = null;
@@ -1685,7 +1688,7 @@
       frame.addEventListener("pointerup", end);
       frame.addEventListener("pointercancel", end);
       frame.addEventListener("pointerleave", (event) => {
-        if (event.pointerType === "mouse" && !touch) setPos(touch ? 50 : 0);
+        if (event.pointerType === "mouse" && !touch && !card.closest("#services")) setPos(0);
       });
       handle.addEventListener("keydown", (event) => {
         const map = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -20, PageUp: 20 };
