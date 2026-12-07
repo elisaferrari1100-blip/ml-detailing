@@ -5,9 +5,10 @@
 
   const contacts = site.contacts || {};
   const vk = site.social && site.social.vk;
-  const phone = contacts.phone || "";
-  const tel = phone.replace(/[^\d+]/g, "");
   const schedule = `${contacts.schedule || ""}${contacts.scheduleNote || ""}`.trim();
+  const contactName = (contacts.contactName || "Андрей").trim() || "Андрей";
+  const maximName = (contacts.maximName || "Максим").trim() || "Максим";
+  const maximPhone = (contacts.maximPhone || "").trim();
 
   const esc = (value) =>
     String(value ?? "")
@@ -16,13 +17,25 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  const telDigits = (value) => String(value || "").replace(/[^\d+]/g, "");
+
+  const phoneEntry = (name, phone) => {
+    if (!phone) return "";
+    const tel = telDigits(phone);
+    return `<a class="site-topbar-phone" href="tel:${esc(tel)}"><span class="site-topbar-phone-label">${esc(name)}</span><span class="site-topbar-phone-num">${esc(phone)}</span></a>`;
+  };
+
+  const phoneLinks = [phoneEntry(contactName, contacts.phone), phoneEntry(maximName, maximPhone)]
+    .filter(Boolean)
+    .join("");
+
   const addressLink = contacts.address
     ? `<a class="site-topbar-address" href="${esc(contacts.yandexOrgUrl || "#about")}"${
         contacts.yandexOrgUrl ? ' target="_blank" rel="noopener noreferrer"' : ""
       }>${esc(contacts.address)}</a>`
     : "";
-  const phoneLink = phone
-    ? `<a class="site-topbar-phone" href="tel:${esc(tel)}"><span class="site-topbar-phone-label">Запись</span><span>${esc(phone)}</span></a>`
+  const phonesBlock = phoneLinks
+    ? `<span class="site-topbar-phones" role="group" aria-label="Телефоны для записи">${phoneLinks}</span>`
     : "";
   const vkLink =
     vk && vk.url
@@ -34,7 +47,7 @@
   bar.className = "site-topbar";
   bar.innerHTML = `<div class="site-topbar-inner"><p class="site-topbar-meta">${addressLink}${
     schedule ? `<span class="site-topbar-hours">${esc(schedule)}</span>` : ""
-  }</p><p class="site-topbar-actions">${phoneLink}${vkLink}</p></div>`;
+  }</p><p class="site-topbar-actions">${phonesBlock}${vkLink}</p></div>`;
 
   const app = document.getElementById("app");
   if (app) app.prepend(bar);

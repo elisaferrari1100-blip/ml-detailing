@@ -433,7 +433,8 @@ window.ML_SITE = {
     yandexOrgUrl: "https://yandex.ru/maps/org/ml/13418438493/",
     yandexWidgetUrl: "https://yandex.ru/map-widget/v1/?ll=43.885406%2C56.3449&z=16&oid=13418438493&ol=biz",
     phone: "+7 (999) 120-44-88",
-  /** Имя и телефон Максима под картой; пустой maximPhone — строка не показывается */
+    contactName: "Андрей",
+    /** Имя и телефон Максима под картой; пустой maximPhone — строка не показывается */
     maximName: "Максим",
     maximPhone: "+7 (920) 049-92-11",
   },

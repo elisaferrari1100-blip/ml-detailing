@@ -47,8 +47,19 @@
 }
 
 .site-topbar-actions {
-  flex-shrink: 0;
+  flex-shrink: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 14px;
+}
+
+.site-topbar-phones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 14px;
+  min-width: 0;
 }
 
 .site-topbar a {
@@ -89,7 +100,7 @@
 .site-topbar-phone {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--color-amber, #e5b869);
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -99,9 +110,18 @@
 .site-topbar-phone-label {
   color: #a1a1aa;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 10px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.site-topbar-phone-label::after {
+  content: ":";
+  margin-left: 1px;
+  color: rgba(161, 161, 170, 0.85);
+}
+
+.site-topbar-phone-num {
+  font-weight: 600;
 }
 
 .site-topbar-vk {
@@ -128,8 +148,19 @@
     font-size: 11px;
   }
 
+  .site-topbar-inner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    min-height: 0;
+    padding-block: 5px;
+  }
+
+  .site-topbar-meta {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
   .site-topbar-address,
-  .site-topbar-phone-label,
   .site-topbar-vk span {
     display: none;
   }
@@ -140,11 +171,26 @@
   }
 
   .site-topbar-inner {
-    gap: 8px;
+    gap: 6px 8px;
     padding-inline: 12px;
   }
 
   .site-topbar-actions {
-    gap: 10px;
+    flex: 1 1 auto;
+    gap: 8px 10px;
+    margin-left: auto;
+  }
+
+  .site-topbar-phones {
+    gap: 6px 10px;
+  }
+
+  .site-topbar-phone {
+    gap: 4px;
+  }
+
+  .site-topbar-phone-num {
+    font-size: 10px;
+    letter-spacing: -0.01em;
   }
 }

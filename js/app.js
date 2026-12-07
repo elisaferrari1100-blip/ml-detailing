@@ -348,6 +348,7 @@
     const vk = site.social && site.social.vk;
     const mapLabel = c.yandexOrgUrl.includes("yandex") ? "Открыть в Яндекс Картах" : "Открыть на карте";
     const tel = c.phone.replace(/[^\d+]/g, "");
+    const contactName = (c.contactName || "Андрей").trim() || "Андрей";
     const maximPhone = (c.maximPhone || "").trim();
     const maximTel = maximPhone.replace(/[^\d+]/g, "");
     const maximName = (c.maximName || "Максим").trim() || "Максим";
@@ -382,7 +383,7 @@
           </span>
           <span class="inline-flex items-center gap-2">
             ${icon("phone", "size-5 shrink-0 text-amber")}
-            <a href="tel:${esc(tel)}" class="underline-offset-4 hover:text-amber hover:underline">${esc(c.phone)}</a>
+            <span>${esc(contactName)}: <a href="tel:${esc(tel)}" class="underline-offset-4 hover:text-amber hover:underline">${esc(c.phone)}</a></span>
           </span>
         </p>
         ${maximRow}
@@ -839,6 +840,7 @@
 
   function renderForm() {
     const phone = site.contacts.phone;
+    const contactName = (site.contacts.contactName || "Андрей").trim() || "Андрей";
     const phoneHref = `tel:+${digitsFromPhone(phone)}`;
     const vkUrl = site.social?.vk?.url || "";
     if (state.formDone) {
@@ -846,7 +848,7 @@
         ? `<p class="mt-3 text-ink/90">Мы получили заявку и перезвоним, чтобы подтвердить время и итоговую стоимость.</p>`
         : `<p class="mt-3 text-ink/90">Автоотправка с сайта пока не подключена. Позвоните или напишите в VK — передайте те же данные, и мы запишем вас.</p>
           <div class="req-form-followup">
-            <a class="btn btn-primary" href="${esc(phoneHref)}">Позвонить: ${esc(phone)}</a>
+            <a class="btn btn-primary" href="${esc(phoneHref)}">Позвонить: ${esc(contactName)} — ${esc(phone)}</a>
             ${vkUrl ? `<a class="btn btn-glass" href="${esc(vkUrl)}" target="_blank" rel="noopener noreferrer">Написать ВКонтакте</a>` : ""}
           </div>`;
       return `<div id="lead-form-wrap" role="status" class="req-form-done">
