@@ -890,7 +890,7 @@
       <div>
         <label class="consent">
           <input type="checkbox" id="lead-consent" name="consent" data-field="consent" ${state.form.consent ? "checked" : ""}>
-          <span>Я даю <a href="./legal/consent.html" data-legal-popup>согласие на обработку персональных данных</a> и принимаю <a href="./legal/privacy.html" data-legal-popup>политику конфиденциальности</a>.</span>
+          <span>Согласен с <a href="./legal/consent.html" data-legal-popup>обработкой данных</a> и <a href="./legal/privacy.html" data-legal-popup>политикой конфиденциальности</a>.</span>
         </label>
         ${consentErr ? `<p class="consent-error mt-1.5" id="lead-consent-error">Нужно согласие на обработку персональных данных</p>` : ""}
       </div>
@@ -913,8 +913,7 @@
     const std = site.sections.request.standard;
     const wrap = document.createElement("div");
     wrap.innerHTML = `<div id="req-price-modal" class="req-price-modal" hidden>
-      <button type="button" class="req-price-modal-backdrop" data-price-standard-close tabindex="-1" aria-hidden="true"></button>
-      <div class="req-price-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="req-price-modal-title">
+      <div class="req-price-modal-dialog" role="dialog" aria-modal="false" aria-labelledby="req-price-modal-title">
         <div class="req-price-modal-head">
           <h2 id="req-price-modal-title" class="req-price-modal-title">${esc(std.title)}</h2>
           <button type="button" class="req-price-modal-close" data-price-standard-close aria-label="Закрыть">×</button>
@@ -931,23 +930,36 @@
     ensurePriceStandardModal();
     const modal = document.getElementById("req-price-modal");
     if (!modal) return;
+    if (!modal.hidden) { closePriceStandardModal(); return; }
     priceStandardLastFocus = document.activeElement;
     modal.hidden = false;
-    document.documentElement.classList.add("req-price-modal-open");
-    modal.querySelector(".req-price-modal-close")?.focus();
+    positionPriceStandardPlaque();
+    modal.querySelector(".req-price-modal-close")?.focus({ preventScroll: true });
   }
 
   function closePriceStandardModal() {
     const modal = document.getElementById("req-price-modal");
     if (!modal || modal.hidden) return;
     modal.hidden = true;
-    document.documentElement.classList.remove("req-price-modal-open");
     if (priceStandardLastFocus && typeof priceStandardLastFocus.focus === "function") {
       try {
-        priceStandardLastFocus.focus();
+        priceStandardLastFocus.focus({ preventScroll: true });
       } catch (_) {}
     }
     priceStandardLastFocus = null;
+  }
+
+  function positionPriceStandardPlaque() {
+    const modal = document.getElementById("req-price-modal");
+    const icon = document.querySelector("#request .req-price-how-arrow");
+    if (!modal || modal.hidden || !icon) return;
+    const b = icon.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const w = modal.offsetWidth;
+    const left = Math.max(8, Math.min(b.right + 18 - w, vw - w - 8));
+    modal.style.left = left + window.scrollX + "px";
+    modal.style.top = b.bottom + 10 + window.scrollY + "px";
+    modal.style.setProperty("--a", Math.max(10, Math.min(w - 22, b.left + b.width / 2 - left - 6)) + "px");
   }
 
   function bindPriceStandardModal() {
@@ -956,13 +968,20 @@
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closePriceStandardModal();
     });
+    document.addEventListener("click", (event) => {
+      const modal = document.getElementById("req-price-modal");
+      if (!modal || modal.hidden) return;
+      if (event.target.closest("#req-price-modal") || event.target.closest("[data-price-standard-open]")) return;
+      closePriceStandardModal();
+    });
+    window.addEventListener("resize", positionPriceStandardPlaque);
   }
 
   function renderPriceStandardNote() {
     const title = site.sections.request.standard.title;
     return `<button type="button" class="req-price-how" data-price-standard-open>
       <span class="req-price-how-text">${esc(title)}</span>
-      <span class="req-price-how-arrow" aria-hidden="true">→</span>
+      <span class="req-price-how-arrow" aria-hidden="true">!</span>
     </button>`;
   }
 
