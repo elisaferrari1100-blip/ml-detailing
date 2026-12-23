@@ -871,12 +871,26 @@ html {
   top: 0 !important;
   --fw: 100%;
   aspect-ratio: auto;
+  z-index: 0;
+  isolation: isolate;
 }
 #hero .hero-frame .hero-layer {
   object-fit: cover;
   object-position: center 32%;
 }
+#hero .hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 32%, rgba(0, 0, 0, 0.55) 100%),
+    rgba(0, 0, 0, 0.4);
+}
 #hero .hero-works {
+  position: relative;
+  z-index: 5;
   margin-top: auto;
   width: 100%;
   padding-top: clamp(10.5rem, 24vh, 15rem);
@@ -889,6 +903,8 @@ html {
   margin-bottom: 0.5rem;
 }
 #hero .hero-amber-strip {
+  position: relative;
+  z-index: 5;
   margin-top: 0;
   flex-shrink: 0;
 }
@@ -961,17 +977,8 @@ html {
   color: #e8e8e8;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
 }
-#hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 32%, rgba(0, 0, 0, 0.55) 100%),
-    rgba(0, 0, 0, 0.4);
-}
 #hero .hero-fade {
+  z-index: 1;
   height: 22%;
   opacity: 0.78;
 }
