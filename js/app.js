@@ -819,7 +819,7 @@
   function renderSelectedList() {
     const b = booking();
     if (!b.items.length) {
-      return `<p class="mt-5 text-sm leading-relaxed text-chrome">Отметьте услуги <span class="lg:hidden">в списке</span><span class="hidden lg:inline">слева</span> — смета соберётся здесь.</p>`;
+      return "";
     }
     return `<ul class="req-sel mt-5 flex flex-col gap-3.5">${b.items
       .map(
@@ -905,14 +905,65 @@
     </form>`;
   }
 
-  function renderPriceStandardNote() {
-    return `<div class="req-standard flex gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-      ${icon("shield-check", "mt-0.5 size-5 shrink-0 text-amber")}
-      <p class="text-[13px] leading-relaxed text-chrome">
-        <span class="block font-semibold text-ink">${esc(site.sections.request.standard.title)}</span>
-        ${esc(site.sections.request.standard.text)}
-      </p>
+  let priceStandardModalBound = false;
+  let priceStandardLastFocus = null;
+
+  function ensurePriceStandardModal() {
+    if (document.getElementById("req-price-modal")) return;
+    const std = site.sections.request.standard;
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<div id="req-price-modal" class="req-price-modal" hidden>
+      <button type="button" class="req-price-modal-backdrop" data-price-standard-close tabindex="-1" aria-hidden="true"></button>
+      <div class="req-price-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="req-price-modal-title">
+        <div class="req-price-modal-head">
+          <h2 id="req-price-modal-title" class="req-price-modal-title">${esc(std.title)}</h2>
+          <button type="button" class="req-price-modal-close" data-price-standard-close aria-label="Закрыть">×</button>
+        </div>
+        <div class="req-price-modal-body">
+          <p>${esc(std.text)}</p>
+        </div>
+      </div>
     </div>`;
+    document.body.appendChild(wrap.firstElementChild);
+  }
+
+  function openPriceStandardModal() {
+    ensurePriceStandardModal();
+    const modal = document.getElementById("req-price-modal");
+    if (!modal) return;
+    priceStandardLastFocus = document.activeElement;
+    modal.hidden = false;
+    document.documentElement.classList.add("req-price-modal-open");
+    modal.querySelector(".req-price-modal-close")?.focus();
+  }
+
+  function closePriceStandardModal() {
+    const modal = document.getElementById("req-price-modal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.documentElement.classList.remove("req-price-modal-open");
+    if (priceStandardLastFocus && typeof priceStandardLastFocus.focus === "function") {
+      try {
+        priceStandardLastFocus.focus();
+      } catch (_) {}
+    }
+    priceStandardLastFocus = null;
+  }
+
+  function bindPriceStandardModal() {
+    if (priceStandardModalBound) return;
+    priceStandardModalBound = true;
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePriceStandardModal();
+    });
+  }
+
+  function renderPriceStandardNote() {
+    const title = site.sections.request.standard.title;
+    return `<button type="button" class="req-price-how" data-price-standard-open>
+      <span class="req-price-how-text">${esc(title)}</span>
+      <span class="req-price-how-arrow" aria-hidden="true">→</span>
+    </button>`;
   }
 
   function renderPanel() {
@@ -933,7 +984,7 @@
           <span class="req-total"${hasSum ? "" : ' aria-hidden="true"'}>${totalLine}</span>
         </div>
       </div>
-      <div class="req-standard-wrap mt-6">${renderPriceStandardNote()}</div>
+      <div class="req-standard-wrap mt-4">${renderPriceStandardNote()}</div>
       <div id="lead-form-slot" class="req-form-slot">${renderForm()}</div>
     </aside>`;
   }
@@ -1879,6 +1930,14 @@
         goToForm();
         return;
       }
+      if (event.target.closest("[data-price-standard-open]")) {
+        openPriceStandardModal();
+        return;
+      }
+      if (event.target.closest("[data-price-standard-close]")) {
+        closePriceStandardModal();
+        return;
+      }
       const groupToggle = event.target.closest("[data-req-group-toggle]");
       if (groupToggle) {
         togglePriceGroup(groupToggle.getAttribute("data-req-group-toggle"));
@@ -1954,6 +2013,8 @@
 
   applyTheme();
   renderPage();
+  ensurePriceStandardModal();
+  bindPriceStandardModal();
   if (window.ML_LEGAL && typeof window.ML_LEGAL.syncSchema === "function") {
     window.ML_LEGAL.syncSchema();
   }

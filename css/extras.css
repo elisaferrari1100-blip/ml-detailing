@@ -1622,6 +1622,135 @@ html {
 #request .req-standard-wrap + .req-form-slot {
   margin-top: 1.25rem;
 }
+#request .req-price-how {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-chrome);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+#request .req-price-how:hover,
+#request .req-price-how:focus-visible {
+  color: var(--color-ink);
+  outline: none;
+}
+#request .req-price-how-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#request .req-price-how-arrow {
+  flex-shrink: 0;
+  color: var(--color-amber);
+  font-size: 1rem;
+  line-height: 1;
+}
+html.req-price-modal-open {
+  overflow: hidden;
+}
+html.req-price-modal-open body {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+.req-price-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.req-price-modal[hidden] {
+  display: none !important;
+}
+.req-price-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: rgba(4, 4, 6, 0.82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.req-price-modal-dialog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 28rem);
+  max-height: min(85vh, 520px);
+  border-radius: 20px;
+  border: 1px solid rgba(229, 184, 105, 0.35);
+  background:
+    radial-gradient(120% 80% at 50% -20%, rgba(229, 184, 105, 0.12), transparent 55%),
+    #0e0f12;
+  box-shadow: 0 40px 100px -32px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+.req-price-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 0 18px;
+  flex-shrink: 0;
+}
+.req-price-modal-title {
+  margin: 0;
+  padding-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 3.2vw, 22px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+.req-price-modal-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: -4px -4px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.req-price-modal-close:hover,
+.req-price-modal-close:focus-visible {
+  border-color: rgba(229, 184, 105, 0.55);
+  outline: none;
+}
+.req-price-modal-body {
+  padding: 14px 18px 20px;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-chrome);
+}
+.req-price-modal-body p {
+  margin: 0;
+}
 #request .req-form-fields {
   display: flex;
   flex-direction: column;
@@ -1842,10 +1971,8 @@ html {
 #request .req-total-block{margin-top:12px!important;padding-top:10px!important}
 #request .req-total-label{font-size:9px!important;letter-spacing:.14em}
 #request .req-total-line .req-total{font-size:20px!important}
-#request .req-standard-wrap{margin-top:10px!important}
-#request .req-standard{padding:8px!important;gap:6px!important}
-#request .req-standard p{font-size:10.5px!important;line-height:1.35}
-#request .req-standard svg{width:14px;height:14px}
+#request .req-standard-wrap{margin-top:8px!important}
+#request .req-price-how{font-size:11px!important;padding:4px 0!important}
 #request .req-form-slot{margin-top:10px!important;padding-top:10px!important}
 #request .req-form-fields{gap:8px!important}
 #request .req-form label.mb-2{font-size:11px;margin-bottom:4px}
