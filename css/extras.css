@@ -41,12 +41,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left,
-  .animate-marquee-right {
-    animation: none;
-  }
+  .animate-marquee-right,
   .text-strip-track.is-marquee-ready {
     animation: none;
   }
+}
+
+/* Brand running strip (data-tone=dark): amber band like hero services strip */
+.text-strip[data-tone=dark] {
+  background: var(--color-amber);
+  color: var(--color-obsidian);
+}
+.text-strip[data-tone=dark] .strip-sep {
+  color: var(--color-obsidian);
 }
 
 /* ——— Brand / header logo ——— */
