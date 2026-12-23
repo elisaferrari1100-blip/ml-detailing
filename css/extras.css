@@ -610,23 +610,11 @@ main .section + .section {
 
 /* ——— Consent + cookie ——— */
 .consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  margin: 0;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--color-chrome);
-  cursor: pointer;
 }
-.consent input {
-  margin-top: 3px;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  accent-color: var(--color-amber);
-}
-.consent a { color: var(--color-amber); text-decoration: underline; text-underline-offset: 3px; }
-.consent-error { margin: 0; font-size: 13px; color: var(--color-danger); }
 .cookie-banner {
   position: fixed;
   z-index: 80;
@@ -1649,7 +1637,7 @@ html {
 #request .req-form-fields{gap:8px!important}
 #request .req-form label.mb-2{font-size:11px;margin-bottom:4px}
 #request .req-form .field{height:36px;min-height:36px;font-size:12px;padding:0 10px;border-radius:10px}
-#request .consent{font-size:9.5px;line-height:1.35;gap:6px}
+#request .consent{font-size:9.5px;line-height:1.35}
 #request .req-form .btn{font-size:12px;padding:10px 8px;min-height:40px}
 #request .req-form{gap:10px!important}
 }

@@ -13,7 +13,7 @@
     servicePreviewIndex: null,
     serviceOpenDesktop: null,
     serviceOpenTouch: null,
-    form: { name: "", phone: "", car: "", consent: false },
+    form: { name: "", phone: "", car: "" },
     formTried: false,
     formSending: false,
     formDone: false,
@@ -750,7 +750,6 @@
     if (form.name.trim().length < 2) errors.name = "Укажите имя";
     if (!form.phone.trim()) errors.phone = "Укажите телефон";
     else if (digitsFromPhone(form.phone).length !== 10) errors.phone = "Номер неполный";
-    if (!form.consent) errors.consent = "Нужно согласие на обработку персональных данных";
     return errors;
   }
 
@@ -860,7 +859,6 @@
         ${btn({ variant: "glass", className: "mt-6", attrs: "data-reset-form", children: "Отправить ещё одну" })}
       </div>`;
     }
-    const consentErr = state.formTried && !state.form.consent;
     return `<form id="lead-form-wrap" novalidate class="req-form">
       ${renderFormServicesSummary()}
       <div class="req-form-fields">
@@ -868,13 +866,7 @@
         ${field("lead-phone", "phone", "Телефон", false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" data-field="phone"')}
         ${field("lead-car", "car", "Марка и модель авто", true, 'type="text" placeholder="Например, Mazda 6" data-field="car"')}
       </div>
-      <div>
-        <label class="consent">
-          <input type="checkbox" id="lead-consent" name="consent" data-field="consent" ${state.form.consent ? "checked" : ""}>
-          <span>Я даю <a href="./legal/consent.html" data-legal-popup>согласие на обработку персональных данных</a> и принимаю <a href="./legal/privacy.html" data-legal-popup>политику конфиденциальности</a>.</span>
-        </label>
-        ${consentErr ? `<p class="consent-error mt-1.5" id="lead-consent-error">Нужно согласие на обработку персональных данных</p>` : ""}
-      </div>
+      <p class="consent">Оформляя заявку вы даете согласие на обработку персональных данных</p>
       ${btn({
         variant: "primary",
         arrow: true,
@@ -1721,10 +1713,6 @@
     form.addEventListener("input", (event) => {
       const fieldName = event.target.getAttribute("data-field");
       if (!fieldName) return;
-      if (fieldName === "consent") {
-        state.form.consent = event.target.checked;
-        return;
-      }
       let value = event.target.value;
       if (fieldName === "phone") value = maskPhone(state.form.phone, value, event.target.selectionStart);
       state.form[fieldName] = value;
@@ -1737,8 +1725,8 @@
       state.formTried = true;
       const errors = validateForm(state.form);
       if (Object.keys(errors).length) {
-        const first = ["name", "phone", "car", "consent"].find((k) => errors[k]);
-        const map = { name: "lead-name", phone: "lead-phone", car: "lead-car", consent: "lead-consent" };
+        const first = ["name", "phone", "car"].find((k) => errors[k]);
+        const map = { name: "lead-name", phone: "lead-phone", car: "lead-car" };
         refreshForm();
         document.getElementById(map[first])?.focus();
         return;
@@ -1875,7 +1863,7 @@
         return;
       }
       if (event.target.closest("[data-reset-form]")) {
-        state.form = { name: "", phone: "", car: "", consent: false };
+        state.form = { name: "", phone: "", car: "" };
         state.formTried = false;
         state.formSending = false;
         state.formDone = false;
