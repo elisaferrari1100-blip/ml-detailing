@@ -195,20 +195,24 @@
   }
 
   function workCard(card, decorative, eager = false) {
+    const altAttr = decorative ? 'alt=""' : `alt="${esc(card.alt || "")}"`;
+    const srcset = card.srcSmall
+      ? ` srcset="${esc(card.srcSmall)} 800w, ${esc(card.src)} ${card.width}w" sizes="(max-width: 767px) 800px, 460px"`
+      : "";
+    const loadAttrs = eager ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"';
     return `<li ${decorative ? 'aria-hidden="true"' : ""} class="shrink-0 pr-4 md:pr-6">
       <article class="work-card group relative aspect-[16/10] w-[clamp(280px,30vw,460px)] overflow-hidden rounded-2xl border border-white/[0.08] bg-graphite">
-        ${picture({ src: card.src, srcSmall: card.srcSmall, alt: card.alt, width: card.width, height: card.height, className: "block h-full w-full", imgClass: "work-card-img transition-transform duration-700 ease-out", decorative, eager })}
+        <img src="${esc(card.src)}"${srcset} ${altAttr} width="${card.width}" height="${card.height}" ${loadAttrs} class="block h-full w-full object-cover work-card-img transition-transform duration-700 ease-out" draggable="false">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/65"></div>
         <span class="work-badge glass absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors duration-300 md:text-[13px]">${esc(card.badge)}</span>
       </article>
     </li>`;
   }
 
-  function worksRow(cards, direction, label, eagerKeys = null) {
+  function worksRow(cards, direction, label) {
     const motion = true;
-    const eager = (card) => Boolean(eagerKeys && eagerKeys.has(card.key));
-    const list = cards.map((c) => workCard(c, false, eager(c))).join("");
-    const dup = motion ? cards.map((c) => workCard(c, true)).join("") : "";
+    const list = cards.map((c) => workCard(c, false, true)).join("");
+    const dup = motion ? cards.map((c) => workCard(c, true, true)).join("") : "";
     return `<div class="works-row works-marquee" data-works-dir="${direction === "backward" ? "backward" : "forward"}" aria-label="${esc(label)}" tabindex="0">
       <ul class="works-marquee-track m-0 flex list-none p-0 w-max">${list}${dup}</ul>
     </div>`;
@@ -259,7 +263,7 @@
           <img src="${esc(n.car)}" alt="${esc(n.alt)}" width="${n.width}" height="${n.height}" loading="eager" decoding="sync" class="hero-layer hero-car">
         </picture>`
       : "";
-    return `<section id="hero" aria-labelledby="hero-title" class="hero relative flex flex-col overflow-hidden bg-obsidian" data-cutout="${hasCarLayer ? "true" : "false"}" data-fit="${fit}" style="${style}">
+    return `<section id="hero" aria-labelledby="hero-title" class="hero relative flex flex-col bg-obsidian" data-cutout="${hasCarLayer ? "true" : "false"}" data-fit="${fit}" style="${style}">
       <div aria-hidden="true" class="hero-fill"></div>
       <div class="hero-frame">
         <picture>
@@ -280,17 +284,16 @@
       <div aria-hidden="true" class="hero-fade"></div>
       ${
         site.worksRow1.length
-          ? `<div id="works" aria-labelledby="works-title" class="hero-works relative z-[7] overflow-hidden">
+          ? `<div id="works" aria-labelledby="works-title" class="hero-works relative z-[7]">
               <div class="container-x hero-works-head">${heading({
                 ...site.sections.works,
-                eyebrow: "",
                 id: "works-title",
                 className: "hero-works-heading max-w-3xl",
                 leadClass: "mt-3 text-sm leading-relaxed text-chrome md:text-base",
               })}</div>
               <div class="hero-works-rows mt-6 flex flex-col gap-3 md:mt-7 md:gap-4">
-                ${worksRow(site.worksRow1, "forward", "Работы, первый ряд", new Set(["work-10", "work-11", "work-12"]))}
-                ${worksRow(site.worksRow2, "backward", "Работы, второй ряд", new Set(["work-16", "work-17"]))}
+                ${worksRow(site.worksRow1, "forward", "Работы, первый ряд")}
+                ${worksRow(site.worksRow2, "backward", "Работы, второй ряд")}
               </div>
             </div>`
           : ""

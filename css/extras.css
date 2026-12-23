@@ -858,11 +858,12 @@ html {
 
 /* ——— Chrome hero logo (outside .hero-frame so mask/overflow cannot clip it) ——— */
 #hero.hero {
-  height: auto;
+  height: auto !important;
   min-height: 100svh;
   min-height: 100dvh;
   overflow-x: clip;
-  overflow-y: visible;
+  overflow-y: clip;
+  container-type: normal;
 }
 #hero .hero-frame {
   position: absolute;
@@ -874,7 +875,6 @@ html {
   --fw: 100%;
   aspect-ratio: auto;
   z-index: 0;
-  isolation: isolate;
 }
 #hero .hero-frame .hero-layer {
   object-fit: cover;
@@ -893,11 +893,15 @@ html {
 #hero .hero-works {
   position: relative;
   z-index: 5;
-  margin-top: auto;
+  margin-top: clamp(1rem, 2.5vw, 2rem);
   width: 100%;
-  padding-top: clamp(10.5rem, 24vh, 15rem);
+  padding-top: 0;
   padding-bottom: clamp(0.35rem, 1.2vw, 0.75rem);
   overflow: visible;
+}
+#hero .works-row {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 #hero .hero-works-head {
   padding-bottom: 0;
@@ -907,9 +911,6 @@ html {
 }
 #hero .hero-works .works-marquee {
   overflow-y: visible;
-}
-#hero .hero-works-heading .eyebrow {
-  display: none;
 }
 #hero .hero-amber-strip {
   position: relative;
@@ -922,31 +923,18 @@ html {
   overflow: hidden;
   padding-block: 22px;
 }
-@media (min-width: 1200px) {
-  #hero .hero-works {
-    padding-top: clamp(11.5rem, 21vh, 16rem);
-  }
-}
 @media (min-width: 1500px) {
-  #hero .hero-works {
-    padding-top: clamp(12rem, 19vh, 15.5rem);
-  }
-  .hero-brand {
-    top: calc(var(--header-offset, 5.5rem) + clamp(4px, 0.6vw, 10px));
-  }
   .hero-brand-letter {
     font-size: clamp(42px, 4.2vw, 72px);
   }
 }
 
 .hero-brand {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--header-offset, 5.5rem) + 8px);
+  position: relative;
   z-index: 6;
+  flex-shrink: 0;
   width: 100%;
-  padding: 0 16px;
+  padding: calc(var(--header-offset, 5.5rem) + clamp(6px, 1.2vw, 12px)) 16px 0;
   text-align: center;
   box-sizing: border-box;
 }
@@ -1014,7 +1002,7 @@ html {
 }
 @media (max-width: 767px) {
   .hero-brand {
-    top: calc(var(--header-offset, 4.75rem) + 12px);
+    padding-top: calc(var(--header-offset, 4.75rem) + 10px);
   }
   .hero-brand-letter {
     font-size: clamp(32px, 14vw, 56px);
