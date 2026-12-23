@@ -1086,7 +1086,7 @@ html {
       rgba(7, 7, 9, 0.95) 43.5%,
       #070709 46.5%,
       #070709 100%
-    );
+    ) !important;
   }
   #hero .hero-fade {
     height: clamp(26%, 36vw, 42%) !important;
