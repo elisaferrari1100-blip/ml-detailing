@@ -203,10 +203,6 @@
     return `<div class="footer-meta" id="legal-bar" aria-label="Юридическая информация">
       <p class="footer-meta-line">
         <span>© ${year} ${esc(studio)} · ${esc(city)}</span>
-        <span class="footer-meta-sep" aria-hidden="true">·</span>
-        <a href="${prefix}cookies.html" data-legal-popup>Cookie</a>
-        <span class="footer-meta-sep" aria-hidden="true">·</span>
-        <a href="${prefix}offer.html" data-legal-popup>Цены не являются публичной офертой</a>
       </p>
     </div>`;
   }
