@@ -283,6 +283,7 @@
           ? `<div id="works" aria-labelledby="works-title" class="hero-works relative z-[7] overflow-hidden">
               <div class="container-x hero-works-head">${heading({
                 ...site.sections.works,
+                eyebrow: "",
                 id: "works-title",
                 className: "hero-works-heading max-w-3xl",
                 leadClass: "mt-3 text-sm leading-relaxed text-chrome md:text-base",
