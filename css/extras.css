@@ -21,9 +21,30 @@
 .works-marquee.is-grabbing .works-marquee-track {
   user-select: none;
 }
+
+/* Text strips (amber hero + dark brand): measured pixel loop, no animation until ready */
+.text-strip-track {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+@keyframes text-strip-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-1 * var(--strip-shift, 0px)), 0, 0);
+  }
+}
+.text-strip-track.is-marquee-ready {
+  animation: text-strip-marquee var(--marquee-duration, 40s) linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left,
   .animate-marquee-right {
+    animation: none;
+  }
+  .text-strip-track.is-marquee-ready {
     animation: none;
   }
 }

@@ -177,20 +177,19 @@
     return `<div aria-hidden="true" class="section-backdrop" style="--backdrop-image:${cssUrl(`./images/backdrops/${name}.webp`)};--backdrop-strength:${strength};--backdrop-position:${position}"></div>`;
   }
 
-  function stripTrack(items) {
-    return `<div aria-hidden="true" class="flex shrink-0 items-center">${items
+  function stripSegment(items) {
+    return `<div aria-hidden="true" class="text-strip-segment flex shrink-0 items-center">${items
       .map((word) => `<span class="strip-word">${esc(word)}</span><span class="strip-sep">✦</span>`)
       .join("")}</div>`;
   }
 
   function textStrip(items, tone = "dark", className = "") {
     const unique = [...new Set(items)].join(", ");
-    const motion = reducedMotion() ? "" : "animate-marquee-left";
-    const copy = reducedMotion() ? stripTrack(items) : `${stripTrack(items)}${stripTrack(items)}`;
+    const segments = reducedMotion() ? stripSegment(items) : `${stripSegment(items)}${stripSegment(items)}`;
     const extra = className ? ` ${className}` : "";
     return `<div data-tone="${tone}" class="text-strip${extra}">
       <p class="sr-only">${esc(unique)}</p>
-      <div class="flex w-max ${motion}" style="--marquee-duration:40s">${copy}</div>
+      <div class="text-strip-track flex w-max" style="--marquee-duration:40s">${segments}</div>
     </div>`;
   }
 
@@ -1478,6 +1477,64 @@
     else if (row.scrollLeft < 0) row.scrollLeft += half;
   }
 
+  function bindTextStrips() {
+    const strips = document.querySelectorAll(".text-strip");
+    if (!strips.length || reducedMotion()) return;
+
+    const layoutStrip = (strip) => {
+      const track = strip.querySelector(".text-strip-track");
+      if (!track) return;
+
+      let segment = track.querySelector(".text-strip-segment");
+      if (!segment) return;
+
+      const segmentHtml = segment.outerHTML;
+      track.classList.remove("is-marquee-ready");
+
+      track.innerHTML = segmentHtml + segmentHtml;
+      segment = track.querySelector(".text-strip-segment");
+      let unitWidth = segment.getBoundingClientRect().width;
+      if (unitWidth < 1) return;
+
+      const viewportW = Math.max(strip.getBoundingClientRect().width, 1);
+      const copies = Math.max(2, Math.ceil((viewportW * 2) / unitWidth) + 1);
+      track.innerHTML = segmentHtml.repeat(copies);
+
+      segment = track.querySelector(".text-strip-segment");
+      unitWidth = segment.getBoundingClientRect().width;
+      if (unitWidth < 1) return;
+
+      track.style.setProperty("--strip-shift", `${unitWidth}px`);
+      void track.offsetWidth;
+      track.classList.add("is-marquee-ready");
+    };
+
+    const layoutAll = () => {
+      strips.forEach(layoutStrip);
+    };
+
+    layoutAll();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(layoutAll);
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(layoutAll, 150);
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      let roTimer = 0;
+      const ro = new ResizeObserver(() => {
+        clearTimeout(roTimer);
+        roTimer = window.setTimeout(layoutAll, 100);
+      });
+      strips.forEach((strip) => ro.observe(strip));
+    }
+  }
+
   function bindWorks() {
     const rows = document.querySelectorAll(".works-marquee");
     if (!rows.length) return;
@@ -1916,6 +1973,7 @@
   bindHeader();
   bindStats();
   bindServices();
+  bindTextStrips();
   bindWorks();
   bindBeforeAfter();
   bindFormSlot();
