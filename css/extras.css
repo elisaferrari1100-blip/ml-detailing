@@ -939,15 +939,19 @@ html {
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  box-shadow: inset 0 -clamp(88px, 26vw, 220px) clamp(64px, 18vw, 160px) -24px #070709;
   background: linear-gradient(
     180deg,
     rgba(7, 7, 9, 0.42) 0%,
-    rgba(7, 7, 9, 0.34) 20%,
-    rgba(7, 7, 9, 0.4) 36%,
-    rgba(7, 7, 9, 0.52) 52%,
-    rgba(7, 7, 9, 0.68) 68%,
-    rgba(7, 7, 9, 0.82) 82%,
-    rgba(7, 7, 9, 0.94) 92%,
+    rgba(7, 7, 9, 0.34) 16%,
+    rgba(7, 7, 9, 0.38) 28%,
+    rgba(7, 7, 9, 0.48) 36%,
+    rgba(7, 7, 9, 0.6) 44%,
+    rgba(7, 7, 9, 0.74) 52%,
+    rgba(7, 7, 9, 0.86) 60%,
+    rgba(7, 7, 9, 0.94) 68%,
+    rgba(7, 7, 9, 0.98) 76%,
+    #070709 84%,
     #070709 100%
   );
 }
@@ -1059,17 +1063,48 @@ html {
 }
 #hero .hero-fade {
   z-index: 3;
-  height: clamp(18%, 22vw, 28%);
+  height: clamp(22%, 30vw, 36%);
   opacity: 1;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(7, 7, 9, 0.55) 45%,
-    rgba(7, 7, 9, 0.88) 72%,
+    rgba(7, 7, 9, 0.28) 32%,
+    rgba(7, 7, 9, 0.62) 58%,
+    rgba(7, 7, 9, 0.88) 78%,
+    rgba(7, 7, 9, 0.96) 90%,
     #070709 100%
   ) !important;
 }
 @media (max-width: 767px) {
+  /* Квадрат narrow-bg ≈ 100vw по высоте: нижний срез фото ~45–48% hero — длинный fade до #070709 */
+  #hero .hero-frame::after {
+    box-shadow: inset 0 -min(52vw, 220px) clamp(72px, 22vw, 180px) -18px #070709;
+    background: linear-gradient(
+      180deg,
+      rgba(7, 7, 9, 0.42) 0%,
+      rgba(7, 7, 9, 0.36) 12%,
+      rgba(7, 7, 9, 0.4) 22%,
+      rgba(7, 7, 9, 0.5) 28%,
+      rgba(7, 7, 9, 0.62) 33%,
+      rgba(7, 7, 9, 0.76) 37.5%,
+      rgba(7, 7, 9, 0.88) 41%,
+      rgba(7, 7, 9, 0.95) 43.5%,
+      #070709 46.5%,
+      #070709 100%
+    );
+  }
+  #hero .hero-fade {
+    height: clamp(26%, 36vw, 42%) !important;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(7, 7, 9, 0.22) 26%,
+      rgba(7, 7, 9, 0.55) 52%,
+      rgba(7, 7, 9, 0.84) 74%,
+      rgba(7, 7, 9, 0.95) 88%,
+      #070709 100%
+    ) !important;
+  }
   .hero-brand {
     padding-top: calc(var(--header-offset, 4.75rem) + 10px);
   }
