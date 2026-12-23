@@ -58,3 +58,6 @@
 - **Пустой «Разбор работ»**: config `sections.cases`, `cases: []` (блок скрыт).
 - **Общий каркас**: `index.html` (SEO, Open Graph, schema.org с ценами/рейтингом/адресом, `<noscript>`, шрифты, порядок скриптов), `applyTheme`/`theme`/`fonts`, `seo`, `siteUrl`, общие помощники `icon`, `btn`, `picture`, `heading`, `backdrop`, `esc` (стр. 24–160), `state` (стр. 9–22), `renderPage` (кроме участка «Работ»), запуск в конце app.js (1502–1520), прокрутка разделов extras.css 136–143 и 568–589.
 - **Служебное**: `site.webmanifest`, `robots.txt`, `sitemap.xml`, иконки, `brand/`, `tools/*`, `*.command`, `README.md`, `.cursor/rules/*`, `.cursor/environment.json`, старая папка `agents/`, файлы `*.bak-arrow`.
+
+## Короткие команды
+Если я пишу коротко «смета справа на телефоне», открой `agents/06-Цены/Смета_телефон_планшет.md` и выполни этот промпт целиком. Макеты лежат в `agents/06-Цены/макеты/смета-планшет-полная.png` и `agents/06-Цены/макеты/смета-телефон-полная.png`.
