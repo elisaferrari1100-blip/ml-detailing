@@ -81,9 +81,9 @@ window.ML_SITE = {
   },
   hero: {
     narrow: {
-      bg: "./images/hero/narrow-bg.webp?v=20261223photos1",
-      width: 1600,
-      height: 1600,
+      bg: "./images/hero/narrow-bg.webp?v=20261223-hero-viva",
+      width: 1200,
+      height: 1200,
       alt: "Porsche Panamera GTS в студии ML",
       focusX: 0.5,
       focusY: 0.5,
