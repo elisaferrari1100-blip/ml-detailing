@@ -445,7 +445,7 @@ main .section + .section {
 }
 @media (min-width: 1024px) {
   .footer-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 18px 22px;
   }
 }
@@ -1533,3 +1533,14 @@ html {
   }
 }
 
+
+/* Документы + кнопка «Реквизиты» */
+.footer-docs-list li:last-child { white-space: nowrap; }
+.footer-docs-list .footer-req-btn { margin-left: 12px; vertical-align: middle; }
+.footer-req-btn {
+  display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(229, 184, 105, 0.4); background: transparent; color: var(--color-chrome);
+  font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; transition: color .18s, border-color .18s;
+}
+.footer-req-btn:hover, .footer-req-btn:focus-visible { color: var(--color-amber); border-color: var(--color-amber); }
+.legal-modal-body .footer-req-list { margin-top: 4px; }

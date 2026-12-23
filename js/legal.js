@@ -231,17 +231,9 @@
             </a>
             <p class="footer-lead">Детейлинг в Нижнем Новгороде: тонировка, бронирование плёнкой, химчистка салона.</p>
           </div>
-          <div class="footer-col footer-col--nav">
-            <p class="footer-heading">Разделы</p>
-            <ul class="footer-links">${nav}</ul>
-          </div>
           <div class="footer-col footer-col--docs">
             <p class="footer-heading">Документы</p>
-            <ul class="footer-docs-list">${footerDocsHtml(prefix)}</ul>
-          </div>
-          <div class="footer-col footer-col--req">
-            <p class="footer-heading">Реквизиты</p>
-            ${footerReqColumnHtml()}
+            <ul class="footer-docs-list">${footerDocsHtml(prefix).replace(/<\/a><\/li>$/, '</a><button type="button" class="footer-req-btn" data-legal-req>Реквизиты</button></li>')}</ul>
           </div>
         </div>
         ${footerMetaHtml(prefix)}
@@ -354,6 +346,30 @@
     }
   }
 
+  function openReqPopup() {
+    ensureModal();
+    const modal = getModal();
+    if (!modal) return;
+    lastFocus = document.activeElement;
+    popupLoad += 1;
+    activePopupFile = "";
+    const titleEl = document.getElementById("legal-modal-title");
+    const switchEl = document.querySelector("[data-legal-modal-switch]");
+    const bodyEl = document.querySelector("[data-legal-modal-body]");
+    if (titleEl) titleEl.textContent = "Реквизиты";
+    if (switchEl) switchEl.innerHTML = "";
+    if (bodyEl) {
+      bodyEl.classList.remove("legal-modal-body--pending");
+      bodyEl.classList.add("legal-doc");
+      bodyEl.innerHTML = footerReqColumnHtml();
+      hideEmptyLegalFields(bodyEl);
+    }
+    modal.hidden = false;
+    document.documentElement.classList.add("legal-modal-open");
+    const closeBtn = modal.querySelector(".legal-modal-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
   async function openLegalPopup(file) {
     if (!file || !DOC_SET.has(file)) return;
     ensureModal();
@@ -401,6 +417,11 @@
     modalChromeBound = true;
 
     document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-legal-req]")) {
+        event.preventDefault();
+        openReqPopup();
+        return;
+      }
       const switchBtn = event.target.closest("[data-legal-popup-doc]");
       if (switchBtn) {
         event.preventDefault();
