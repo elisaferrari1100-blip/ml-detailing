@@ -1487,6 +1487,11 @@
     }
 
     const WORKS_CYCLE_MS = 18000;
+    const refTrack = rows[0] ? rows[0].querySelector(".works-marquee-track") : null;
+    const worksSpeed = () => {
+      const refHalf = refTrack ? refTrack.scrollWidth / 2 : 0;
+      return refHalf / WORKS_CYCLE_MS;
+    };
 
     rows.forEach((row) => {
       const track = row.querySelector(".works-marquee-track");
@@ -1522,7 +1527,7 @@
         if (!lastTs) lastTs = ts;
         const dt = Math.min(ts - lastTs, 50);
         lastTs = ts;
-        scrollPos += dir * (half / WORKS_CYCLE_MS) * dt;
+        scrollPos += dir * worksSpeed() * dt;
         if (scrollPos >= half) scrollPos -= half;
         else if (scrollPos < 0) scrollPos += half;
         row.scrollLeft = scrollPos;
@@ -1622,7 +1627,8 @@
       const frame = card.querySelector(".ba-frame");
       const handle = card.querySelector("[data-ba-handle]");
       const hint = card.querySelector(".ba-hint");
-      const touch = isTouch();
+      const isStatic = !!card.closest("#services");
+      const touch = isTouch() || isStatic;
       const rawStart = frame?.getAttribute("data-ba-start");
       const parsedStart = rawStart == null || rawStart === "" ? NaN : Number(rawStart);
       let target = Number.isFinite(parsedStart) ? clampPos(parsedStart) : 50;
@@ -1689,7 +1695,7 @@
       frame.addEventListener("pointercancel", end);
       frame.addEventListener("pointerleave", (event) => {
         if (event.pointerType !== "mouse" || touch) return;
-        if (card.closest("#services")) setPos(50, true);
+        if (isStatic) return;
         else setPos(0);
       });
       handle.addEventListener("keydown", (event) => {

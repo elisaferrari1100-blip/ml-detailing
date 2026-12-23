@@ -1532,3 +1532,16 @@ html {
     margin: -4px;
   }
 }
+
+/* Статичный разделитель «до/после» в услугах */
+#services .ba-frame .ba-line,
+#services .ba-frame .ba-handle { opacity: 1 !important; transition: none; }
+#services .ba-frame .ba-line { width: 2px; margin-left: -1px; background: #e02424; box-shadow: none; }
+#services .ba-frame .ba-handle,
+#services .ba-frame:hover .ba-handle { width: 28px; height: 16px; margin: -8px 0 0 -14px; border-radius: 0; background: transparent; box-shadow: none; transform: none; color: transparent; }
+#services .ba-frame .ba-handle svg { display: none; }
+#services .ba-frame .ba-handle::before,
+#services .ba-frame .ba-handle::after { content: ""; position: absolute; top: 50%; margin-top: -6px; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+#services .ba-frame .ba-handle::before { left: 0; border-right: 9px solid #e02424; }
+#services .ba-frame .ba-handle::after { right: 0; border-left: 9px solid #e02424; }
+#services .ba-frame .ba-hint { display: none; }
