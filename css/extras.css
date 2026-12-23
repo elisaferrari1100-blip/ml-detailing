@@ -1615,3 +1615,41 @@ html {
 /* Подпись под логотипом на всю ширину */
 .footer-col--brand { grid-column: 1 / -1; }
 .footer-col--docs { grid-column: 1 / -1; }
+
+@media (max-width:1023px){
+#request .req-layout{display:grid!important;grid-template-columns:minmax(0,40fr) minmax(0,60fr);grid-template-areas:"filters filters" "intro intro" "list panel";column-gap:14px;row-gap:1rem;align-items:start}
+#request .req-layout-filters{grid-area:filters}
+#request .req-layout-intro{grid-area:intro}
+#request .req-layout-list{grid-area:list;display:block!important}
+#request .req-layout-panel{grid-area:panel;position:sticky;top:80px}
+#request .req-mini{display:none!important}
+#request .req-list{margin-top:0}
+#request .req-layout-panel .req-panel{margin-top:0}
+#request .req-total-line{flex-direction:column!important;align-items:flex-start!important;gap:6px}
+}
+@media (max-width:767px){
+#request .req-layout{grid-template-columns:minmax(0,41fr) minmax(0,59fr);column-gap:8px}
+#request .req-group-title-text{font-size:13px!important;line-height:1.2}
+#request .req-group-toggle{padding-block:9px!important;gap:4px}
+#request .req-group-rows .req-row .req-title{font-size:12px!important;line-height:1.25}
+#request .req-group-rows .req-price{font-size:11px!important}
+#request .req-row{padding:7px 4px!important;gap:6px!important}
+#request .req-panel{padding:12px!important;border-radius:16px}
+#request .req-panel h3{font-size:9px;letter-spacing:.18em}
+#request .req-panel h3 + span{display:none}
+#request .req-sel-cat,#request .req-panel #req-selected *{font-size:12px}
+#request .req-total-block{margin-top:12px!important;padding-top:10px!important}
+#request .req-total-label{font-size:9px!important;letter-spacing:.14em}
+#request .req-total-line .req-total{font-size:20px!important}
+#request .req-standard-wrap{margin-top:10px!important}
+#request .req-standard{padding:8px!important;gap:6px!important}
+#request .req-standard p{font-size:10.5px!important;line-height:1.35}
+#request .req-standard svg{width:14px;height:14px}
+#request .req-form-slot{margin-top:10px!important;padding-top:10px!important}
+#request .req-form-fields{gap:8px!important}
+#request .req-form label.mb-2{font-size:11px;margin-bottom:4px}
+#request .req-form .field{height:36px;min-height:36px;font-size:12px;padding:0 10px;border-radius:10px}
+#request .consent{font-size:9.5px;line-height:1.35;gap:6px}
+#request .req-form .btn{font-size:12px;padding:10px 8px;min-height:40px}
+#request .req-form{gap:10px!important}
+}
