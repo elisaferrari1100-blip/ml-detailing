@@ -156,13 +156,18 @@
     return `<button type="${type}" class="${cls}" ${attrs}>${inner}</button>`;
   }
 
-  function picture({ src, srcSmall, alt, width, height, className = "", imgClass = "", decorative = false, eager = false }) {
+  function responsiveImg({ src, srcSmall, alt, width, height, className = "", imgClass = "", decorative = false, eager = false }) {
     const altAttr = decorative ? 'alt=""' : `alt="${esc(alt || "")}"`;
-    const source = srcSmall ? `<source media="(max-width: 767px)" srcset="${esc(srcSmall)}">` : "";
-    return `<picture class="${className}">
-      ${source}
-      <img src="${esc(src)}" ${altAttr} width="${width}" height="${height}" loading="${eager ? "eager" : "lazy"}" decoding="${eager ? "sync" : "async"}" class="block h-full w-full object-cover ${imgClass}" draggable="false">
-    </picture>`;
+    const srcset = srcSmall
+      ? ` srcset="${esc(srcSmall)} 800w, ${esc(src)} ${width}w" sizes="(max-width: 767px) 800px, 100vw"`
+      : "";
+    const loadAttrs = eager ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"';
+    const cls = ["block", "h-full", "w-full", "object-cover", imgClass, className].filter(Boolean).join(" ");
+    return `<img src="${esc(src)}"${srcset} ${altAttr} width="${width}" height="${height}" ${loadAttrs} class="${cls}" draggable="false">`;
+  }
+
+  function picture(opts) {
+    return responsiveImg(opts);
   }
 
   function heading({ eyebrow, title, lead, id, className = "", leadClass = "mt-5" }) {
@@ -208,10 +213,10 @@
     </li>`;
   }
 
-  function worksRow(cards, direction, label) {
+  function worksRow(cards, direction, label, eagerCount = 0) {
     const motion = true;
-    const list = cards.map((c) => workCard(c, false, true)).join("");
-    const dup = motion ? cards.map((c) => workCard(c, true, true)).join("") : "";
+    const list = cards.map((c, i) => workCard(c, false, i < eagerCount)).join("");
+    const dup = motion ? cards.map((c) => workCard(c, true, false)).join("") : "";
     return `<div class="works-row works-marquee" data-works-dir="${direction === "backward" ? "backward" : "forward"}" aria-label="${esc(label)}" tabindex="0">
       <ul class="works-marquee-track m-0 flex list-none p-0 w-max">${list}${dup}</ul>
     </div>`;
@@ -288,8 +293,8 @@
                 leadClass: "mt-3 text-sm leading-relaxed text-chrome md:text-base",
               })}</div>
               <div class="hero-works-rows mt-6 flex flex-col gap-3 md:mt-7 md:gap-4">
-                ${worksRow(site.worksRow1, "forward", "Работы, первый ряд")}
-                ${worksRow(site.worksRow2, "backward", "Работы, второй ряд")}
+                ${worksRow(site.worksRow1, "forward", "Работы, первый ряд", 3)}
+                ${worksRow(site.worksRow2, "backward", "Работы, второй ряд", 0)}
               </div>
             </div>`
           : ""
@@ -603,7 +608,7 @@
     if (!pair) return "";
     const fit = pair.fit === "contain" ? " svc-frame--contain" : "";
     return `<div class="svc-frame svc-frame--compare${fit}" id="svc-frame" data-svc-pair="${esc(pair.key)}">
-      ${renderBaCompare(pair, { cardClass: "ba-card svc-ba-card", eager: true, start: 50 })}
+      ${renderBaCompare(pair, { cardClass: "ba-card svc-ba-card", eager: false, start: 50 })}
       <div class="svc-caption glass">
         <span class="svc-caption-title display">${esc(active.title)}</span>
         ${active.price ? `<span class="svc-caption-price">${esc(active.price)}</span>` : ""}
@@ -1117,8 +1122,8 @@
 
   function paintCompareImage(img, photo) {
     if (!img || !photo?.src) return;
-    img.loading = "eager";
-    img.decoding = "sync";
+    img.loading = "lazy";
+    img.decoding = "async";
     if (photo.width) img.width = photo.width;
     if (photo.height) img.height = photo.height;
     if (img.getAttribute("src") !== photo.src) img.src = photo.src;
@@ -1204,15 +1209,6 @@
     bindBeforeAfter();
   }
 
-  function preloadBeforeAfterPair() {
-    const pair = site.beforeAfter[0];
-    if (!pair) return;
-    [pair.before.src, pair.after.src].forEach((src) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = src;
-    });
-  }
 
   function refreshBooking() {
     const list = document.getElementById("req-list");
@@ -1960,7 +1956,6 @@
 
   applyTheme();
   renderPage();
-  preloadBeforeAfterPair();
   if (window.ML_LEGAL && typeof window.ML_LEGAL.syncSchema === "function") {
     window.ML_LEGAL.syncSchema();
   }

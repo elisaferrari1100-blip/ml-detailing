@@ -14,15 +14,20 @@ LIMITS = {
     "hero": 1920,
     "backdrops": 1600,
 }
-QUALITY = 72
+QUALITY = 68
 
 def limit_for(path: Path) -> int:
+    name = path.name.lower()
+    if "narrow-bg" in name:
+        return 1200
     for folder, width in LIMITS.items():
         if folder in path.parts:
             if path.stem.endswith("-800"):
                 return 800
             if path.name.endswith("4k.webp"):
                 return 1600
+            if folder == "services" and ("-before" in name or "-after" in name):
+                return 1200
             return width
     return 1200
 
