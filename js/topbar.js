@@ -19,13 +19,21 @@
 
   const telDigits = (value) => String(value || "").replace(/[^\d+]/g, "");
 
+  const compactPhone = (phone) =>
+    String(phone || "")
+      .trim()
+      .replace(/\s*\(\s*/g, "(")
+      .replace(/\s*\)\s*/g, ")")
+      .replace(/\s+/g, " ");
+
   const phoneEntry = (name, phone) => {
     if (!phone) return "";
     const tel = telDigits(phone);
-    return `<a class="site-topbar-phone" href="tel:${esc(tel)}"><span class="site-topbar-phone-label">${esc(name)}</span><span class="site-topbar-phone-num">${esc(phone)}</span></a>`;
+    const display = compactPhone(phone);
+    return `<a class="site-topbar-phone" href="tel:${esc(tel)}"><span class="site-topbar-phone-label">${esc(name)}</span><span class="site-topbar-phone-num">${esc(display)}</span></a>`;
   };
 
-  const phoneLinks = [phoneEntry(contactName, contacts.phone), phoneEntry(maximName, maximPhone)]
+  const phoneLinks = [phoneEntry(maximName, maximPhone), phoneEntry(contactName, contacts.phone)]
     .filter(Boolean)
     .join("");
 
