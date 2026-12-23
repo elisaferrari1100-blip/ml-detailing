@@ -861,6 +861,8 @@ html {
   height: auto;
   min-height: 100svh;
   min-height: 100dvh;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 #hero .hero-frame {
   position: absolute;
@@ -894,19 +896,47 @@ html {
   margin-top: auto;
   width: 100%;
   padding-top: clamp(10.5rem, 24vh, 15rem);
-  padding-bottom: 0;
+  padding-bottom: clamp(0.35rem, 1.2vw, 0.75rem);
+  overflow: visible;
 }
 #hero .hero-works-head {
   padding-bottom: 0;
 }
+#hero .hero-works-rows {
+  padding-bottom: clamp(0.25rem, 0.8vw, 0.5rem);
+}
+#hero .hero-works .works-marquee {
+  overflow-y: visible;
+}
 #hero .hero-works-heading .eyebrow {
-  margin-bottom: 0.5rem;
+  display: none;
 }
 #hero .hero-amber-strip {
   position: relative;
   z-index: 5;
-  margin-top: 0;
+  margin-top: clamp(1.1rem, 2.8vw, 2rem);
   flex-shrink: 0;
+  width: 100%;
+}
+#hero .hero-amber-strip.text-strip {
+  overflow: hidden;
+  padding-block: 22px;
+}
+@media (min-width: 1200px) {
+  #hero .hero-works {
+    padding-top: clamp(11.5rem, 21vh, 16rem);
+  }
+}
+@media (min-width: 1500px) {
+  #hero .hero-works {
+    padding-top: clamp(12rem, 19vh, 15.5rem);
+  }
+  .hero-brand {
+    top: calc(var(--header-offset, 5.5rem) + clamp(4px, 0.6vw, 10px));
+  }
+  .hero-brand-letter {
+    font-size: clamp(42px, 4.2vw, 72px);
+  }
 }
 
 .hero-brand {
@@ -1223,6 +1253,21 @@ html {
   #services .svc-item--row .svc-pill {
     padding: 0 10px;
     font-size: 12px;
+  }
+  #services .svc-item--row .svc-title-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+  #services .svc-title-line .svc-title {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  #services .svc-title-line .svc-price {
+    flex: none;
+    align-self: flex-start;
   }
 }
 
