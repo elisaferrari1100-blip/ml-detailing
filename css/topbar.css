@@ -213,6 +213,12 @@
   }
 }
 
+@media (max-width: 480px) {
+  .site-topbar-phone-secondary {
+    display: none;
+  }
+}
+
 @media (max-width: 430px) {
   .site-topbar,
   .site-topbar-phone,

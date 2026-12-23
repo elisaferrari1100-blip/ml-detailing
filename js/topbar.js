@@ -26,14 +26,18 @@
       .replace(/\s*\)\s*/g, ")")
       .replace(/\s+/g, " ");
 
-  const phoneEntry = (name, phone) => {
+  const phoneEntry = (name, phone, extraClass = "") => {
     if (!phone) return "";
     const tel = telDigits(phone);
     const display = compactPhone(phone);
-    return `<a class="site-topbar-phone" href="tel:${esc(tel)}"><span class="site-topbar-phone-label">${esc(name)}</span><span class="site-topbar-phone-num">${esc(display)}</span></a>`;
+    const classes = ["site-topbar-phone", extraClass].filter(Boolean).join(" ");
+    return `<a class="${classes}" href="tel:${esc(tel)}"><span class="site-topbar-phone-label">${esc(name)}</span><span class="site-topbar-phone-num">${esc(display)}</span></a>`;
   };
 
-  const phoneLinks = [phoneEntry(maximName, maximPhone), phoneEntry(contactName, contacts.phone)]
+  const phoneLinks = [
+    phoneEntry(maximName, maximPhone),
+    phoneEntry(contactName, contacts.phone, "site-topbar-phone-secondary"),
+  ]
     .filter(Boolean)
     .join("");
 
