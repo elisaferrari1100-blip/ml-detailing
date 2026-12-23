@@ -81,7 +81,7 @@ window.ML_SITE = {
   },
   hero: {
     narrow: {
-      bg: "./images/hero/narrow-bg.webp?v=20261123d17",
+      bg: "./images/hero/narrow-bg.webp?v=20261223hero",
       width: 1600,
       height: 1600,
       alt: "Porsche Panamera GTS в студии ML",
@@ -91,14 +91,14 @@ window.ML_SITE = {
       textSize: 0.106,
     },
     wide: {
-      bg: "./images/hero/wide-bg.webp?v=20261123d17",
+      bg: "./images/hero/wide-bg.webp?v=20261223hero",
       width: 2048,
       height: 2048,
       focusX: 0.5,
       focusY: 0.48,
       textTop: 0.18,
       textSize: 0.106,
-      bg4k: "./images/hero/wide-bg-4k.webp?v=20261123d17",
+      bg4k: "./images/hero/wide-bg-4k.webp?v=20261223hero",
     },
   },
   nav: [
@@ -200,7 +200,7 @@ window.ML_SITE = {
   worksRow2: [
     { key: "work-16", badge: "Mercedes-Benz ML", src: "./images/works/work-16.webp", srcSmall: "./images/works/work-16-800.webp", alt: "Mercedes-Benz ML — ML", width: 1086, height: 1086 },
     { key: "work-17", badge: "Mitsubishi Lancer, Mercedes-Benz S-Class", src: "./images/works/work-17.webp", srcSmall: "./images/works/work-17-800.webp", alt: "Mitsubishi Lancer и Mercedes-Benz S-Class — ML", width: 998, height: 998 },
-    { key: "work-18", badge: "Porsche Cayenne", src: "./images/works/work-18.webp", srcSmall: "./images/works/work-18-800.webp", alt: "Porsche Cayenne — ML", width: 1086, height: 1086 },
+    { key: "work-18", badge: "Porsche Cayenne", src: "./images/works/work-18.webp", srcSmall: "./images/works/work-18-800.webp", alt: "Porsche Cayenne — ML", width: 1000, height: 1000 },
     { key: "work-19", badge: "Mercedes-Benz CLS", src: "./images/works/work-19.webp", srcSmall: "./images/works/work-19-800.webp", alt: "Mercedes-Benz CLS — ML", width: 1086, height: 1086 },
     { key: "work-20", badge: "Changan Qiyuan A06", src: "./images/works/work-20.webp", srcSmall: "./images/works/work-20-800.webp", alt: "Changan Qiyuan A06 — ML", width: 1016, height: 1016 },
     { key: "work-00", badge: "Porsche Panamera", src: "./images/works/work-00.webp", srcSmall: "./images/works/work-00-800.webp", alt: "Porsche Panamera — ML", width: 1280, height: 800 },

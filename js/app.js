@@ -183,29 +183,31 @@
       .join("")}</div>`;
   }
 
-  function textStrip(items, tone = "dark") {
+  function textStrip(items, tone = "dark", className = "") {
     const unique = [...new Set(items)].join(", ");
     const motion = reducedMotion() ? "" : "animate-marquee-left";
     const copy = reducedMotion() ? stripTrack(items) : `${stripTrack(items)}${stripTrack(items)}`;
-    return `<div data-tone="${tone}" class="text-strip">
+    const extra = className ? ` ${className}` : "";
+    return `<div data-tone="${tone}" class="text-strip${extra}">
       <p class="sr-only">${esc(unique)}</p>
       <div class="flex w-max ${motion}" style="--marquee-duration:40s">${copy}</div>
     </div>`;
   }
 
-  function workCard(card, decorative) {
+  function workCard(card, decorative, eager = false) {
     return `<li ${decorative ? 'aria-hidden="true"' : ""} class="shrink-0 pr-4 md:pr-6">
       <article class="work-card group relative aspect-[16/10] w-[clamp(280px,30vw,460px)] overflow-hidden rounded-2xl border border-white/[0.08] bg-graphite">
-        ${picture({ src: card.src, srcSmall: card.srcSmall, alt: card.alt, width: card.width, height: card.height, className: "block h-full w-full", imgClass: "work-card-img transition-transform duration-700 ease-out", decorative })}
+        ${picture({ src: card.src, srcSmall: card.srcSmall, alt: card.alt, width: card.width, height: card.height, className: "block h-full w-full", imgClass: "work-card-img transition-transform duration-700 ease-out", decorative, eager })}
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/65"></div>
         <span class="work-badge glass absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors duration-300 md:text-[13px]">${esc(card.badge)}</span>
       </article>
     </li>`;
   }
 
-  function worksRow(cards, direction, label) {
+  function worksRow(cards, direction, label, eagerKeys = null) {
     const motion = true;
-    const list = cards.map((c) => workCard(c, false)).join("");
+    const eager = (card) => Boolean(eagerKeys && eagerKeys.has(card.key));
+    const list = cards.map((c) => workCard(c, false, eager(c))).join("");
     const dup = motion ? cards.map((c) => workCard(c, true)).join("") : "";
     return `<div class="works-row works-marquee" data-works-dir="${direction === "backward" ? "backward" : "forward"}" aria-label="${esc(label)}" tabindex="0">
       <ul class="works-marquee-track m-0 flex list-none p-0 w-max">${list}${dup}</ul>
@@ -257,7 +259,7 @@
           <img src="${esc(n.car)}" alt="${esc(n.alt)}" width="${n.width}" height="${n.height}" loading="eager" decoding="sync" class="hero-layer hero-car">
         </picture>`
       : "";
-    return `<section id="hero" aria-labelledby="hero-title" class="hero relative overflow-hidden bg-obsidian" data-cutout="${hasCarLayer ? "true" : "false"}" data-fit="${fit}" style="${style}">
+    return `<section id="hero" aria-labelledby="hero-title" class="hero relative flex flex-col overflow-hidden bg-obsidian" data-cutout="${hasCarLayer ? "true" : "false"}" data-fit="${fit}" style="${style}">
       <div aria-hidden="true" class="hero-fill"></div>
       <div class="hero-frame">
         <picture>
@@ -276,9 +278,23 @@
         <p class="hero-kicker">${esc(site.brand.kicker)}</p>
       </div>
       <div aria-hidden="true" class="hero-fade"></div>
-      <a href="#works" data-smooth-scroll aria-label="Прокрутить к работам" class="hero-scroll-arrow absolute bottom-6 left-1/2 z-10 -translate-x-1/2">
-        ${icon("chevron-down", "size-6")}
-      </a>
+      ${
+        site.worksRow1.length
+          ? `<div id="works" aria-labelledby="works-title" class="hero-works relative z-[7] overflow-hidden">
+              <div class="container-x hero-works-head">${heading({
+                ...site.sections.works,
+                id: "works-title",
+                className: "hero-works-heading max-w-3xl",
+                leadClass: "mt-3 text-sm leading-relaxed text-chrome md:text-base",
+              })}</div>
+              <div class="hero-works-rows mt-6 flex flex-col gap-3 md:mt-7 md:gap-4">
+                ${worksRow(site.worksRow1, "forward", "Работы, первый ряд", new Set(["work-10", "work-11", "work-12"]))}
+                ${worksRow(site.worksRow2, "backward", "Работы, второй ряд", new Set(["work-16", "work-17"]))}
+              </div>
+            </div>`
+          : ""
+      }
+      ${site.worksRow1.length ? textStrip(site.strips.services, "amber", "hero-amber-strip relative z-[8]") : ""}
     </section>`;
   }
 
@@ -1012,18 +1028,6 @@
     app.innerHTML = `${renderHeader()}
       <main class="min-h-screen bg-obsidian text-ink">
         ${renderHero()}
-        ${
-          site.worksRow1.length
-            ? `<section id="works" aria-labelledby="works-title" class="section overflow-hidden pt-[clamp(56px,7vw,96px)]">
-                <div class="container-x">${heading({ ...site.sections.works, id: "works-title" })}</div>
-                <div class="mt-10 flex flex-col gap-4 md:mt-12 md:gap-6">
-                  ${worksRow(site.worksRow1, "forward", "Работы, первый ряд")}
-                  ${worksRow(site.worksRow2, "backward", "Работы, второй ряд")}
-                </div>
-              </section>`
-            : ""
-        }
-        ${textStrip(site.strips.services, "amber")}
         ${site.services.length ? renderServices() : ""}
         ${textStrip(site.strips.brand)}
         ${renderReviews()}
