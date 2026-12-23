@@ -1533,6 +1533,79 @@ html {
   }
 }
 
+/* Мобильная сетка: все отзывы на экране без горизонтальной прокрутки */
+@media (max-width: 767.98px) {
+  #reviews .container-x > .flex.flex-col.gap-8 {
+    gap: 1rem;
+  }
+  #reviews .review-track {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: unset;
+    grid-template-rows: unset;
+    gap: 8px;
+    margin-top: 1.25rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-bottom: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+    -webkit-overflow-scrolling: auto;
+  }
+  #reviews .review-card {
+    gap: 0.3rem;
+    padding: 0.5rem 0.55rem;
+    border-radius: 0.75rem;
+  }
+  #reviews .review-card .flex.items-center.gap-3 {
+    gap: 0.35rem;
+  }
+  #reviews .review-avatar {
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 0.6rem;
+  }
+  #reviews .review-card .min-w-0 > p.truncate {
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+  #reviews .review-card .min-w-0 > p.flex.items-center {
+    display: none;
+  }
+  #reviews .review-theme {
+    font-size: 0.5625rem;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+  }
+  #reviews .review-card [role="img"].flex {
+    gap: 0.1rem;
+  }
+  #reviews .review-card [role="img"].flex svg {
+    width: 0.6rem;
+    height: 0.6rem;
+  }
+  #reviews .review-text {
+    font-size: 0.625rem;
+    line-height: 1.32;
+  }
+  #reviews .review-text.review-text-clamp {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  #reviews .review-toggle,
+  #reviews .review-track + div.flex.justify-center {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #reviews .review-card.review-card--in-view,
+    #reviews .review-card.review-card--pressed {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+}
+
 
 /* Документы + кнопка «Реквизиты» */
 .footer-req-btn { background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0; padding: 0; margin: 0; font: inherit; font-size: 13px; line-height: 1.45; color: var(--color-chrome); cursor: pointer; }
