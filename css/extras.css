@@ -472,7 +472,7 @@ main .section + .section {
 }
 .footer-lead {
   margin: 0;
-  max-width: 28ch;
+  max-width: none;
   line-height: 1.5;
   color: #b4b4bc;
   font-size: 13px;
@@ -1538,3 +1538,7 @@ html {
 .footer-req-btn { background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0; padding: 0; margin: 0; font: inherit; font-size: 13px; line-height: 1.45; color: var(--color-chrome); cursor: pointer; }
 .footer-req-btn:hover, .footer-req-btn:focus-visible { color: var(--color-amber); border-bottom-color: rgba(229, 184, 105, 0.35); }
 .legal-modal-body .footer-req-list { margin-top: 4px; }
+
+/* Подпись под логотипом на всю ширину */
+.footer-col--brand { grid-column: 1 / -1; }
+.footer-col--docs { grid-column: 1 / -1; }
