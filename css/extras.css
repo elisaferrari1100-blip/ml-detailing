@@ -893,7 +893,7 @@ html {
 #hero .hero-works {
   position: relative;
   z-index: 5;
-  margin-top: clamp(1.75rem, 5vw, 3.25rem);
+  margin-top: clamp(3.5rem, 10vw, 6.5rem);
   width: 100%;
   padding-top: 0;
   padding-bottom: clamp(0.35rem, 1.2vw, 0.75rem);
@@ -935,7 +935,7 @@ html {
   flex-shrink: 0;
   width: 100%;
   padding: calc(var(--header-offset, 5.5rem) + clamp(6px, 1.2vw, 12px)) 16px 0;
-  margin-bottom: clamp(0.75rem, 2.8vw, 1.75rem);
+  margin-bottom: clamp(1.5rem, 5.6vw, 3.5rem);
   text-align: center;
   box-sizing: border-box;
 }
