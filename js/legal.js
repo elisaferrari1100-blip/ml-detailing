@@ -141,7 +141,7 @@
       const short = item[2] || item[1];
       const current = file === activeFile ? ' aria-current="true"' : "";
       return `<button type="button" data-legal-popup-doc="${esc(file)}"${current}>${esc(short)}</button>`;
-    }).join("");
+    }).join("") + `<button type="button" data-legal-req${activeFile === "__req" ? ' aria-current="true"' : ""}>Реквизиты</button>`;
   }
 
   function reqItem(label, html) {
@@ -233,7 +233,7 @@
           </div>
           <div class="footer-col footer-col--docs">
             <p class="footer-heading">Документы</p>
-            <ul class="footer-docs-list">${footerDocsHtml(prefix).replace(/<\/a><\/li>$/, '</a><button type="button" class="footer-req-btn" data-legal-req>Реквизиты</button></li>')}</ul>
+            <ul class="footer-docs-list">${footerDocsHtml(prefix)}<li><button type="button" class="footer-doc-link footer-req-btn" data-legal-req>Реквизиты</button></li></ul>
           </div>
         </div>
         ${footerMetaHtml(prefix)}
@@ -357,7 +357,7 @@
     const switchEl = document.querySelector("[data-legal-modal-switch]");
     const bodyEl = document.querySelector("[data-legal-modal-body]");
     if (titleEl) titleEl.textContent = "Реквизиты";
-    if (switchEl) switchEl.innerHTML = "";
+    if (switchEl) switchEl.innerHTML = modalSwitchHtml("__req");
     if (bodyEl) {
       bodyEl.classList.remove("legal-modal-body--pending");
       bodyEl.classList.add("legal-doc");
