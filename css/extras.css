@@ -933,15 +933,6 @@ html {
   aspect-ratio: 1 / 1 !important;
   transform: none !important;
 }
-@media (min-width: 768px) {
-  #hero .hero-frame img.hero-layer:not(.hero-car) {
-    top: 0 !important;
-    max-width: none !important;
-    height: clamp(420px, 46vw, 640px) !important;
-    aspect-ratio: auto !important;
-    object-position: 50% 35% !important;
-  }
-}
 #hero .hero-frame::after {
   content: "";
   position: absolute;
@@ -949,6 +940,41 @@ html {
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(7,7,9,.68) 0px, rgba(7,7,9,.58) 200px, rgba(7,7,9,.76) 440px, #070709 640px) !important;
+}
+@media (min-width: 768px) {
+  #hero .hero-frame img.hero-layer:not(.hero-car) {
+    top: 0 !important;
+    max-width: none !important;
+    height: clamp(420px, 46vw, 640px) !important;
+    aspect-ratio: auto !important;
+    object-position: 50% 35% !important;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 max(0px, calc(100% - clamp(150px, 21vw, 280px))),
+      transparent 100%
+    ) !important;
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 max(0px, calc(100% - clamp(150px, 21vw, 280px))),
+      transparent 100%
+    ) !important;
+  }
+  #hero .hero-frame::after {
+    background: linear-gradient(
+      180deg,
+      rgba(7, 7, 9, 0.68) 0px,
+      rgba(7, 7, 9, 0.58) 180px,
+      rgba(7, 7, 9, 0.72) 300px,
+      rgba(7, 7, 9, 0.82) calc(clamp(420px, 46vw, 640px) - clamp(200px, 26vw, 280px)),
+      rgba(7, 7, 9, 0.92) calc(clamp(420px, 46vw, 640px) - clamp(72px, 9vw, 110px)),
+      rgba(7, 7, 9, 0.98) calc(clamp(420px, 46vw, 640px) - clamp(20px, 2.5vw, 36px)),
+      #070709 clamp(420px, 46vw, 640px),
+      #070709 100%
+    ) !important;
+    box-shadow: inset 0 -clamp(100px, 15vw, 220px) clamp(128px, 18vw, 240px) -32px #070709 !important;
+  }
 }
 #hero .hero-works {
   position: relative;
@@ -1070,33 +1096,65 @@ html {
     #070709 100%
   ) !important;
 }
+@media (min-width: 768px) {
+  #hero .hero-fade {
+    height: clamp(28%, 32vw, 40%) !important;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(7, 7, 9, 0.18) 22%,
+      rgba(7, 7, 9, 0.52) 48%,
+      rgba(7, 7, 9, 0.78) 68%,
+      rgba(7, 7, 9, 0.92) 84%,
+      #070709 100%
+    ) !important;
+  }
+}
 @media (max-width: 767px) {
   /* Квадрат narrow-bg ≈ 100vw по высоте: нижний срез фото ~45–48% hero — длинный fade до #070709 */
+  #hero .hero-frame img.hero-layer:not(.hero-car) {
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 52%,
+      rgba(0, 0, 0, 0.55) 68%,
+      transparent 90%
+    ) !important;
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 52%,
+      rgba(0, 0, 0, 0.55) 68%,
+      transparent 90%
+    ) !important;
+  }
   #hero .hero-frame::after {
-    box-shadow: inset 0 -min(52vw, 220px) clamp(72px, 22vw, 180px) -18px #070709;
+    box-shadow: inset 0 -min(58vw, 260px) clamp(88px, 26vw, 220px) -14px #070709 !important;
     background: linear-gradient(
       180deg,
       rgba(7, 7, 9, 0.42) 0%,
-      rgba(7, 7, 9, 0.36) 12%,
-      rgba(7, 7, 9, 0.4) 22%,
-      rgba(7, 7, 9, 0.5) 28%,
-      rgba(7, 7, 9, 0.62) 33%,
-      rgba(7, 7, 9, 0.76) 37.5%,
-      rgba(7, 7, 9, 0.88) 41%,
-      rgba(7, 7, 9, 0.95) 43.5%,
-      #070709 46.5%,
+      rgba(7, 7, 9, 0.36) 10%,
+      rgba(7, 7, 9, 0.4) 18%,
+      rgba(7, 7, 9, 0.48) 24%,
+      rgba(7, 7, 9, 0.58) 29%,
+      rgba(7, 7, 9, 0.7) 33.5%,
+      rgba(7, 7, 9, 0.82) 37%,
+      rgba(7, 7, 9, 0.91) 40%,
+      rgba(7, 7, 9, 0.97) 42.5%,
+      #070709 45%,
       #070709 100%
     ) !important;
   }
   #hero .hero-fade {
-    height: clamp(26%, 36vw, 42%) !important;
+    height: clamp(30%, 40vw, 46%) !important;
     background: linear-gradient(
       180deg,
       transparent 0%,
-      rgba(7, 7, 9, 0.22) 26%,
-      rgba(7, 7, 9, 0.55) 52%,
-      rgba(7, 7, 9, 0.84) 74%,
-      rgba(7, 7, 9, 0.95) 88%,
+      rgba(7, 7, 9, 0.28) 20%,
+      rgba(7, 7, 9, 0.58) 44%,
+      rgba(7, 7, 9, 0.82) 66%,
+      rgba(7, 7, 9, 0.94) 82%,
+      rgba(7, 7, 9, 0.98) 92%,
       #070709 100%
     ) !important;
   }
