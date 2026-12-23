@@ -1132,12 +1132,11 @@ html {
     box-shadow: inset 0 -min(58vw, 260px) clamp(88px, 26vw, 220px) -14px #070709 !important;
     background: linear-gradient(
       180deg,
-      rgba(7, 7, 9, 0.42) 0%,
-      rgba(7, 7, 9, 0.36) 10%,
-      rgba(7, 7, 9, 0.4) 18%,
-      rgba(7, 7, 9, 0.48) 24%,
-      rgba(7, 7, 9, 0.58) 29%,
-      rgba(7, 7, 9, 0.7) 33.5%,
+      rgba(7, 7, 9, 0.68) 0%,
+      rgba(7, 7, 9, 0.58) 12%,
+      rgba(7, 7, 9, 0.76) 22%,
+      rgba(7, 7, 9, 0.74) 29%,
+      rgba(7, 7, 9, 0.82) 33.5%,
       rgba(7, 7, 9, 0.82) 37%,
       rgba(7, 7, 9, 0.91) 40%,
       rgba(7, 7, 9, 0.97) 42.5%,
