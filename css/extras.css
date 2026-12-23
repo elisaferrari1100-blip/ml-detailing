@@ -905,7 +905,17 @@ html {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(7,7,9,.5) 0%, rgba(7,7,9,.4) 22%, rgba(7,7,9,.6) 38%, rgba(7,7,9,.88) 50%, #070709 60%);
+  background: linear-gradient(
+    180deg,
+    rgba(7, 7, 9, 0.42) 0%,
+    rgba(7, 7, 9, 0.34) 20%,
+    rgba(7, 7, 9, 0.4) 36%,
+    rgba(7, 7, 9, 0.52) 52%,
+    rgba(7, 7, 9, 0.68) 68%,
+    rgba(7, 7, 9, 0.82) 82%,
+    rgba(7, 7, 9, 0.94) 92%,
+    #070709 100%
+  );
 }
 #hero .hero-works {
   position: relative;
