@@ -671,7 +671,7 @@
   function reviewServiceTheme(text) {
     const t = text.toLowerCase();
     if (/тониров/i.test(t) && /мойк|детейлинг/i.test(t)) return "Мойка и тонировка";
-    if (/тониров/i.test(t) && /бронепл[её]нк|обкле/i.test(t)) return "Тонировка и бронеплёнка";
+    if (/тониров/i.test(t) && /бронепл[её]нк|обкле/i.test(t)) return "Тонировка и оклейка кузова";
     if (/химчист/i.test(t)) return "Химчистка";
     if (/тониров/i.test(t)) return "Тонировка";
     if (/мойк|детейлинг/i.test(t)) return "Мойка";

@@ -225,7 +225,7 @@
             <a href="${esc(homeHref)}" class="brand-lockup brand-lockup--monogram footer-brand-lockup" aria-label="${esc(brandName)} — на главную">
               ${footerBrandMonogram("brand-monogram brand-monogram--footer")}
             </a>
-            <p class="footer-lead">Детейлинг в Нижнем Новгороде: тонировка, бронирование плёнкой, химчистка салона.</p>
+            <p class="footer-lead">Детейлинг в Нижнем Новгороде: тонировка, оклейка кузова, химчистка салона.</p>
           </div>
           <div class="footer-col footer-col--docs">
             <p class="footer-heading">Документы</p>
