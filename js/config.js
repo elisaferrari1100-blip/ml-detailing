@@ -91,14 +91,14 @@ window.ML_SITE = {
       textSize: 0.106,
     },
     wide: {
-      bg: "./images/hero/wide-bg.webp?v=20261223photos1",
-      width: 2048,
-      height: 2048,
+      bg: "./images/hero/front-bg.webp?v=20261223front",
+      width: 1920,
+      height: 1344,
       focusX: 0.5,
       focusY: 0.48,
       textTop: 0.18,
       textSize: 0.106,
-      bg4k: "./images/hero/wide-bg-4k.webp?v=20261223photos1",
+      bg4k: "./images/hero/front-bg.webp?v=20261223front",
     },
   },
   nav: [

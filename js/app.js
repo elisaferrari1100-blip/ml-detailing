@@ -265,7 +265,10 @@
     return `<section id="hero" aria-labelledby="hero-title" class="hero relative flex flex-col bg-obsidian" data-cutout="${hasCarLayer ? "true" : "false"}" data-fit="${fit}" style="${style}">
       <div aria-hidden="true" class="hero-fill"></div>
       <div class="hero-frame">
-        <img src="${esc(n.bg)}" alt="${esc(n.alt || "")}" aria-hidden="${n.alt ? "false" : "true"}" width="${n.width}" height="${n.height}" loading="eager" fetchpriority="high" decoding="sync" class="hero-layer">
+        <picture>
+          <source media="(min-width: 768px)" srcset="${esc(w.bg)}" width="${w.width}" height="${w.height}">
+          <img src="${esc(n.bg)}" alt="${esc(n.alt || "")}" aria-hidden="${n.alt ? "false" : "true"}" width="${n.width}" height="${n.height}" loading="eager" fetchpriority="high" decoding="sync" class="hero-layer">
+        </picture>
         ${carLayer}
       </div>
       <div class="hero-brand">
