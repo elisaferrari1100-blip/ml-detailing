@@ -204,7 +204,7 @@
   }
 
   function worksRow(cards, direction, label) {
-    const motion = !reducedMotion();
+    const motion = true;
     const list = cards.map((c) => workCard(c, false)).join("");
     const dup = motion ? cards.map((c) => workCard(c, true)).join("") : "";
     return `<div class="works-row works-marquee" data-works-dir="${direction === "backward" ? "backward" : "forward"}" aria-label="${esc(label)}" tabindex="0">
@@ -1517,7 +1517,7 @@
 
       const tick = (ts) => {
         const half = track.scrollWidth / 2;
-        const active = half > 0 && sectionVisible && !paused && !grabbing && !reducedMotion();
+        const active = half > 0 && sectionVisible && !paused && !grabbing;
         if (!active) {
           lastTs = 0;
           syncScrollPos();
