@@ -1386,6 +1386,7 @@
     const mobileNav = document.getElementById("header-nav-mobile");
 
     const setHeaderOffset = () => {
+      if (header.classList.contains("is-menu-open")) return;
       const topbar = document.getElementById("site-topbar");
       const topbarH = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
       const h = Math.ceil(header.getBoundingClientRect().height);
