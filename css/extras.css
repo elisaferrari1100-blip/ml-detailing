@@ -885,6 +885,12 @@ html {
   overflow-x: clip;
   overflow-y: clip;
   container-type: normal !important;
+  /* На всех ширинах — только narrow-кроп (перебивает --ar-w из styles.css @768px) */
+  --ar: var(--ar-n) !important;
+  --fx: var(--fx-n) !important;
+  --fy: var(--fy-n) !important;
+  --ty: var(--ty-n) !important;
+  --fs: var(--fs-n) !important;
 }
 #hero .hero-frame {
   position: absolute !important;
@@ -1045,9 +1051,16 @@ html {
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
 }
 #hero .hero-fade {
-  z-index: 1;
-  height: 22%;
-  opacity: 0.78;
+  z-index: 3;
+  height: clamp(18%, 22vw, 28%);
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(7, 7, 9, 0.55) 45%,
+    rgba(7, 7, 9, 0.88) 72%,
+    #070709 100%
+  ) !important;
 }
 @media (max-width: 767px) {
   .hero-brand {

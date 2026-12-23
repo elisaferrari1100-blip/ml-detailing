@@ -258,19 +258,14 @@
       .map((ch) => `<span class="hero-brand-letter">${esc(ch)}</span>`)
       .join("");
     const wordmark = site.brand.heroWordmark || "DETAILING";
-    const hasCarLayer = Boolean(n.car && w.car);
-    const wideBg = `(min-width: 2000px), (min-width: 1300px) and (min-resolution: 1.5dppx)`;
+    const hasCarLayer = Boolean(n.car);
     const carLayer = hasCarLayer
-      ? `<picture>
-          <source media="${wideBg}" srcset="${esc(w.car4k || w.car)}">
-          <source media="(min-width: 768px)" srcset="${esc(w.car)}">
-          <img src="${esc(n.car)}" alt="${esc(n.alt)}" width="${n.width}" height="${n.height}" loading="eager" decoding="sync" class="hero-layer hero-car">
-        </picture>`
+      ? `<img src="${esc(n.car)}" alt="${esc(n.alt)}" width="${n.width}" height="${n.height}" loading="eager" decoding="sync" class="hero-layer hero-car">`
       : "";
     return `<section id="hero" aria-labelledby="hero-title" class="hero relative flex flex-col bg-obsidian" data-cutout="${hasCarLayer ? "true" : "false"}" data-fit="${fit}" style="${style}">
       <div aria-hidden="true" class="hero-fill"></div>
       <div class="hero-frame">
-        <img src="${esc(n.bg)}" alt="${esc(n.alt || "")}" aria-hidden="${n.alt ? "false" : "true"}" width="${n.width}" height="${n.height}" loading="eager" decoding="sync" class="hero-layer">
+        <img src="${esc(n.bg)}" alt="${esc(n.alt || "")}" aria-hidden="${n.alt ? "false" : "true"}" width="${n.width}" height="${n.height}" loading="eager" fetchpriority="high" decoding="sync" class="hero-layer">
         ${carLayer}
       </div>
       <div class="hero-brand">
