@@ -1981,3 +1981,169 @@ html.req-price-modal-open body {
 #request .req-form .btn{font-size:12px;padding:10px 8px;min-height:40px}
 #request .req-form{gap:10px!important}
 }
+
+/* Очень узкие телефоны (~323–372px, Viva): без горизонтального вылезания */
+@media (max-width: 480px) {
+  #about,
+  #faq #about,
+  #faq .faq-studio-aside,
+  #services,
+  #request {
+    overflow-x: clip;
+  }
+
+  #about .about-stats-grid,
+  #faq .about-stats-grid {
+    gap: 0.4rem;
+  }
+  #about .about-stat.about-stat--bar,
+  #faq .about-stat.about-stat--bar {
+    padding-inline: 0.5rem !important;
+    padding-block: 0.45rem !important;
+    min-width: 0;
+  }
+  #about .about-stat-bar,
+  #faq .about-stat-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+  #about .about-stat-bar .display,
+  #faq .about-stat-bar .display {
+    flex-shrink: 1;
+    font-size: 13px !important;
+    line-height: 1.1;
+  }
+  #about .about-stat-bar .min-w-0,
+  #faq .about-stat-bar .min-w-0 {
+    width: 100%;
+    text-align: left !important;
+    font-size: 8.5px !important;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  #services .svc-item--row .svc-row {
+    padding-inline: 0.6rem 0.2rem;
+    gap: 0.45rem;
+  }
+  #services .svc-title-line {
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  #services .svc-title-line .svc-price,
+  #services .svc-acc-head .svc-price {
+    font-size: 10px;
+    white-space: normal;
+    text-align: right;
+    max-width: 100%;
+  }
+  #services .svc-acc-main {
+    gap: 0.35rem;
+  }
+  #services .svc-acc-side {
+    max-width: 42%;
+  }
+  #services .svc-mini {
+    font-size: 9px;
+  }
+
+  #request .req-layout {
+    column-gap: 5px;
+  }
+  #request .req-layout-list,
+  #request .req-layout-panel,
+  #request .req-panel {
+    min-width: 0;
+  }
+  #request .req-group-rows .req-row .req-title {
+    font-size: 10.5px !important;
+    overflow-wrap: anywhere;
+  }
+  #request .req-group-rows .req-price {
+    font-size: 9.5px !important;
+    white-space: normal;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  #request .req-row {
+    padding: 5px 2px !important;
+    column-gap: 4px !important;
+    row-gap: 4px !important;
+  }
+  #request .req-check {
+    width: 16px;
+    height: 16px;
+  }
+  #request .req-check svg {
+    width: 0.65rem;
+    height: 0.65rem;
+  }
+  #request .req-panel {
+    padding: 8px !important;
+    border-radius: 14px;
+  }
+  #request .req-sel {
+    margin-top: 0.65rem !important;
+    gap: 0.45rem !important;
+  }
+  #request .req-sel-row {
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+  #request .req-sel-cat,
+  #request .req-panel #req-selected * {
+    font-size: 10.5px !important;
+  }
+  #request .req-sel-price {
+    font-size: 10px !important;
+    white-space: normal;
+  }
+  #request .req-total-line .req-total {
+    font-size: 17px !important;
+  }
+  #request .req-price-how {
+    font-size: 10px !important;
+    gap: 0.25rem;
+  }
+  #request .req-form-services {
+    padding: 0.55rem 0.65rem;
+  }
+  #request .req-form-services-list {
+    font-size: 11px;
+  }
+  #request .req-form-services-price {
+    font-size: 10px;
+    white-space: normal;
+  }
+  #request .req-form .field {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 390px) {
+  #about .about-stat-bar .display,
+  #faq .about-stat-bar .display {
+    font-size: 12px !important;
+  }
+  #services .svc-title-line .svc-price,
+  #services .svc-acc-head .svc-price {
+    font-size: 9px;
+  }
+  #request .req-layout {
+    column-gap: 4px;
+  }
+  #request .req-group-rows .req-row .req-title {
+    font-size: 10px !important;
+  }
+  #request .req-group-rows .req-price {
+    font-size: 9px !important;
+  }
+  #request .req-panel {
+    padding: 6px !important;
+  }
+  #request .req-total-line .req-total {
+    font-size: 15px !important;
+  }
+}
