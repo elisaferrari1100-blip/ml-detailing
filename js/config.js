@@ -232,8 +232,8 @@ window.ML_SITE = {
       price: "от 2\u00a0000\u00a0₽",
       image: { src: "./images/services/tint.webp?v=20261223photos1", srcSmall: "./images/services/tint-800.webp?v=20261223photos1", alt: "Тонировка — работа студии ML", width: 960, height: 1200 },
       compare: {
-        before: { src: "./images/services/tint-before.webp?v=20261223photos1", alt: "Тонировка — до", width: 1086, height: 1086 },
-        after: { src: "./images/services/tint-after.webp?v=20261223photos1", alt: "Тонировка — после", width: 1086, height: 1086 },
+        before: { src: "./images/services/tint-before.webp?v=20261224ba", alt: "Тонировка — до", width: 1086, height: 1358 },
+        after: { src: "./images/services/tint-after.webp?v=20261224ba", alt: "Тонировка — после", width: 1086, height: 1358 },
       },
     },
     {
@@ -243,6 +243,10 @@ window.ML_SITE = {
       priceItem: "interior-x0",
       price: "от 5\u00a0000\u00a0₽",
       image: { src: "./images/services/interior.webp?v=20261223photos1", srcSmall: "./images/services/interior-800.webp?v=20261223photos1", alt: "Химчистка салона — работа студии ML", width: 961, height: 1201 },
+      compare: {
+        before: { src: "./images/services/interior-before.webp?v=20261224ba", alt: "Химчистка салона — до", width: 1086, height: 1358 },
+        after: { src: "./images/services/interior-after.webp?v=20261224ba", alt: "Химчистка салона — после", width: 1086, height: 1358 },
+      },
     },
     {
       key: "optics",
@@ -251,6 +255,10 @@ window.ML_SITE = {
       priceItem: "optics-x0",
       price: "от 5\u00a0000\u00a0₽",
       image: { src: "./images/services/optics.webp?v=20261223photos1", srcSmall: "./images/services/optics-800.webp?v=20261223photos1", alt: "Восстановление оптики — работа студии ML", width: 1024, height: 1280 },
+      compare: {
+        before: { src: "./images/services/optics-before.webp?v=20261224ba", alt: "Восстановление оптики — до", width: 1086, height: 1358 },
+        after: { src: "./images/services/optics-after.webp?v=20261224ba", alt: "Восстановление оптики — после", width: 1086, height: 1358 },
+      },
     },
     {
       key: "styling",
@@ -260,8 +268,8 @@ window.ML_SITE = {
       price: "от 2\u00a0000\u00a0₽",
       image: { src: "./images/services/styling.webp?v=20261223photos1", srcSmall: "./images/services/styling-800.webp?v=20261223photos1", alt: "Антихром — работа студии ML", width: 1024, height: 1280 },
       compare: {
-        before: { src: "./images/services/antichrome-before.webp?v=20261223photos1", alt: "Антихром — до", width: 1086, height: 1448 },
-        after: { src: "./images/services/antichrome-after.webp?v=20261223photos1", alt: "Антихром — после", width: 1086, height: 1448 },
+        before: { src: "./images/services/antichrome-before.webp?v=20261224ba", alt: "Антихром — до", width: 1086, height: 1358 },
+        after: { src: "./images/services/antichrome-after.webp?v=20261224ba", alt: "Антихром — после", width: 1086, height: 1358 },
       },
     },
     {
