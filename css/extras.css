@@ -2204,3 +2204,32 @@ html.req-price-modal-open,html.req-price-modal-open body{overflow:visible!import
 .svc-acc-ba .ba-handle {
   touch-action: none;
 }
+
+/* Мобильный ползунок ДО/ПОСЛЕ: обе картинки одного размера, шторка и ручка без задержек */
+.svc-acc-ba .ba-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: none;
+}
+.svc-acc-ba .ba-after {
+  -webkit-clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+  transition: none;
+}
+.svc-acc-ba .ba-line,
+.svc-acc-ba .ba-handle {
+  transition: none;
+}
+/* Пока обе картинки пары не загружены целиком, не показываем их по частям (иначе одна сторона «дорисовывается» сверху вниз) */
+.svc-acc-ba:not(.is-ba-ready) .ba-img {
+  opacity: 0;
+}

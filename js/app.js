@@ -565,7 +565,7 @@
           <div class="svc-acc-body">
             ${
               svc.compare?.before?.src && svc.compare?.after?.src
-                ? renderBaCompare({ key: svc.key, title: svc.title, before: svc.compare.before, after: svc.compare.after }, { cardClass: "ba-card svc-acc-ba", eager: open, start: 50, aspect: "16 / 10" })
+                ? renderBaCompare({ key: svc.key, title: svc.title, before: svc.compare.before, after: svc.compare.after }, { cardClass: "ba-card svc-acc-ba", eager: true, start: 50, aspect: "16 / 10" })
                 : picture({ ...svc.image, eager: open, className: "svc-acc-photo" })
             }
             <p class="svc-desc">${esc(svc.description)}</p>
@@ -1762,6 +1762,23 @@
       if (card.classList.contains("svc-acc-ba") && !card.dataset.baStop) {
         card.dataset.baStop = "1";
         ["click", "pointerdown", "pointerup"].forEach((type) => card.addEventListener(type, (event) => event.stopPropagation()));
+      }
+      if (card.classList.contains("svc-acc-ba") && !card.dataset.baReady) {
+        card.dataset.baReady = "1";
+        const pairImgs = [...card.querySelectorAll(".ba-img")];
+        const showPair = () => card.classList.add("is-ba-ready");
+        Promise.all(
+          pairImgs.map((img) =>
+            img.decode
+              ? img.decode().catch(() => {})
+              : img.complete
+                ? Promise.resolve()
+                : new Promise((resolve) => {
+                    img.addEventListener("load", resolve, { once: true });
+                    img.addEventListener("error", resolve, { once: true });
+                  }),
+          ),
+        ).then(showPair, showPair);
       }
       const touch = isTouch() || isStatic;
       const rawStart = frame?.getAttribute("data-ba-start");
