@@ -563,7 +563,11 @@
       <div class="svc-acc-panel" data-open="${open}">
         <div class="svc-acc-clip">
           <div class="svc-acc-body">
-            ${picture({ ...svc.image, eager: open, className: "svc-acc-photo" })}
+            ${
+              svc.compare?.before?.src && svc.compare?.after?.src
+                ? renderBaCompare({ key: svc.key, title: svc.title, before: svc.compare.before, after: svc.compare.after }, { cardClass: "ba-card svc-acc-ba", eager: open, start: 50, aspect: "16 / 10" })
+                : picture({ ...svc.image, eager: open, className: "svc-acc-photo" })
+            }
             <p class="svc-desc">${esc(svc.description)}</p>
             <div class="svc-acc-actions">
               ${bookBtn}
@@ -639,14 +643,14 @@
     return Math.min(100, Math.max(0, v));
   }
 
-  function renderBaCompare(pair, { cardClass = "ba-card", eager = false, start } = {}) {
+  function renderBaCompare(pair, { cardClass = "ba-card", eager = false, start, aspect } = {}) {
     const touch = isTouch();
     const pos = Number.isFinite(start) ? clampPos(start) : 50;
     const load = eager
       ? 'loading="eager" fetchpriority="high" decoding="sync"'
       : 'loading="lazy" decoding="async"';
     return `<figure class="${cardClass}" data-ba="${esc(pair.key)}">
-      <div class="ba-frame" data-touch="${touch}" data-ba-start="${pos}" style="aspect-ratio: ${pair.before.width} / ${pair.before.height}; --pos:${pos}%">
+      <div class="ba-frame" data-touch="${touch}" data-ba-start="${pos}" style="aspect-ratio: ${aspect || `${pair.before.width} / ${pair.before.height}`}; --pos:${pos}%">
         <img src="${esc(pair.before.src)}" alt="${esc(pair.before.alt)}" width="${pair.before.width}" height="${pair.before.height}" ${load} draggable="false" class="ba-img">
         <img src="${esc(pair.after.src)}" alt="${esc(pair.after.alt)}" width="${pair.after.width}" height="${pair.after.height}" ${load} draggable="false" class="ba-img ba-after">
         <span class="ba-tag ba-tag-after" aria-hidden="true">После</span>
@@ -1755,6 +1759,10 @@
       const handle = card.querySelector("[data-ba-handle]");
       const hint = card.querySelector(".ba-hint");
       const isStatic = !!card.closest("#services");
+      if (card.classList.contains("svc-acc-ba") && !card.dataset.baStop) {
+        card.dataset.baStop = "1";
+        ["click", "pointerdown", "pointerup"].forEach((type) => card.addEventListener(type, (event) => event.stopPropagation()));
+      }
       const touch = isTouch() || isStatic;
       const rawStart = frame?.getAttribute("data-ba-start");
       const parsedStart = rawStart == null || rawStart === "" ? NaN : Number(rawStart);

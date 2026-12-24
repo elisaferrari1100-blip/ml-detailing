@@ -2183,3 +2183,24 @@ html.req-price-modal-open,html.req-price-modal-open body{overflow:visible!import
     z-index: 60;
   }
 }
+
+/* Услуги на мобильных и планшетах: горизонтальный ползунок ДО/ПОСЛЕ в раскрытой карточке (16:10, как у фото) */
+.svc-acc-ba {
+  margin: 0;
+  width: 100%;
+}
+.svc-acc-ba .ba-frame {
+  aspect-ratio: 16 / 10;
+  max-height: none;
+  width: 100%;
+  border-radius: 16px;
+  box-shadow: none;
+  touch-action: pan-y;
+}
+.svc-acc-ba .ba-img {
+  object-fit: cover;
+  object-position: center center;
+}
+.svc-acc-ba .ba-handle {
+  touch-action: none;
+}
