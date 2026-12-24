@@ -268,8 +268,8 @@ window.ML_SITE = {
       price: "от 2\u00a0000\u00a0₽",
       image: { src: "./images/services/styling.webp?v=20261223photos1", srcSmall: "./images/services/styling-800.webp?v=20261223photos1", alt: "Антихром — работа студии ML", width: 1024, height: 1280 },
       compare: {
-        before: { src: "./images/services/antichrome-before.webp?v=20261224ba", alt: "Антихром — до", width: 1086, height: 1358 },
-        after: { src: "./images/services/antichrome-after.webp?v=20261224ba", alt: "Антихром — после", width: 1086, height: 1358 },
+        before: { src: "./images/services/antichrome-before.webp?v=20261224ba2", alt: "Антихром — до", width: 1086, height: 1358 },
+        after: { src: "./images/services/antichrome-after.webp?v=20261224ba2", alt: "Антихром — после", width: 1086, height: 1358 },
       },
     },
     {
